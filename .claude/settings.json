@@ -1,0 +1,27 @@
+{
+  "env": {
+    "CLAUDE_CODE_EXPERIMENTAL_AGENT_TEAMS": "1"
+  },
+  "plugins": [],
+  "skills": {
+    "always-active": [],
+    "foundation": []
+  },
+  "hooks": {
+    "Stop": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "powershell -c \"if (Test-Path 'C:\\\\Windows\\\\Media\\\\chimes.wav') { (New-Object Media.SoundPlayer 'C:\\\\Windows\\\\Media\\\\chimes.wav').PlaySync() }\""
+          }
+        ]
+      }
+    ]
+  },
+  "defaults": {
+    "reviewOnComplete": true,
+    "requirePlanApproval": true,
+    "reviewerSkill": "enhanced-reviewer"
+  }
+}

@@ -12,3 +12,11 @@
 *.keystore
 *.jks
 app/build/
+
+# Personal settings
+.claude/settings.local.json
+.env
+
+# Working memory + local docs (uncommitted)
+sdlc-doc/*
+!sdlc-doc/architecture.html
