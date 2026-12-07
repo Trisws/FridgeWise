@@ -30,6 +30,34 @@
     <string name="empty_fridge_message">Thêm thực phẩm đầu tiên để theo dõi hạn sử dụng.</string>
     <string name="action_add_food">Thêm thực phẩm</string>
 
+    <!-- Units -->
+    <string name="unit_piece">cái</string>
+    <string name="unit_gram">g</string>
+    <string name="unit_kilogram">kg</string>
+    <string name="unit_milliliter">ml</string>
+    <string name="unit_liter">l</string>
+    <string name="unit_box">hộp</string>
+    <string name="unit_pack">gói</string>
+    <string name="unit_bottle">chai</string>
+    <string name="unit_fruit">quả</string>
+
+    <!-- Dashboard -->
+    <string name="dashboard_title">Tủ lạnh của tôi</string>
+    <string name="search_placeholder">Tìm thực phẩm…</string>
+    <string name="cd_search">Tìm kiếm</string>
+    <string name="status_filter_all">Mọi trạng thái</string>
+    <string name="status_filter_today">Hôm nay</string>
+    <string name="status_filter_soon">Sắp hết hạn</string>
+    <string name="status_filter_expired">Hết hạn</string>
+    <string name="status_filter_fresh">Còn tốt</string>
+    <string name="item_deleted">Đã xoá \"%1$s\"</string>
+    <string name="action_undo">Hoàn tác</string>
+    <string name="cd_delete_item">Xoá thực phẩm</string>
+    <string name="no_results_title">Không tìm thấy thực phẩm phù hợp</string>
+    <string name="action_clear_filters">Xoá bộ lọc</string>
+    <string name="load_error_title">Không tải được dữ liệu</string>
+    <string name="load_error_message">Vui lòng thử lại.</string>
+
     <!-- Dialog -->
     <string name="delete_confirm_title">Xoá \"%1$s\"?</string>
     <string name="delete_confirm_message">Thao tác này không thể hoàn tác.</string>
