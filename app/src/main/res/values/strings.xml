@@ -1,3 +1,38 @@
 <resources>
     <string name="app_name">FridgeWise</string>
+
+    <!-- Storage -->
+    <string name="storage_all">Tất cả</string>
+    <string name="storage_fridge">Ngăn mát</string>
+    <string name="storage_freezer">Ngăn đông</string>
+
+    <!-- Expiry badge -->
+    <string name="expiry_fresh">Còn %1$d ngày</string>
+    <string name="expiry_soon">Còn %1$d ngày</string>
+    <string name="expiry_today">Hôm nay</string>
+    <string name="expiry_expired">Quá %1$d ngày</string>
+    <string name="cd_status_fresh">Còn tốt</string>
+    <string name="cd_status_soon">Sắp hết hạn</string>
+    <string name="cd_status_today">Dùng hôm nay</string>
+    <string name="cd_status_expired">Đã hết hạn</string>
+
+    <!-- Summary counters -->
+    <string name="summary_in_stock">Còn trong tủ</string>
+    <string name="summary_today">Dùng hôm nay</string>
+    <string name="summary_soon">Sắp hết hạn</string>
+    <string name="summary_expired">Hết hạn / cần dọn</string>
+
+    <!-- Food row -->
+    <string name="food_expiry_date">HSD %1$s</string>
+
+    <!-- Empty states -->
+    <string name="empty_fridge_title">Tủ lạnh đang trống</string>
+    <string name="empty_fridge_message">Thêm thực phẩm đầu tiên để theo dõi hạn sử dụng.</string>
+    <string name="action_add_food">Thêm thực phẩm</string>
+
+    <!-- Dialog -->
+    <string name="delete_confirm_title">Xoá \"%1$s\"?</string>
+    <string name="delete_confirm_message">Thao tác này không thể hoàn tác.</string>
+    <string name="action_delete">Xoá</string>
+    <string name="action_cancel">Huỷ</string>
 </resources>

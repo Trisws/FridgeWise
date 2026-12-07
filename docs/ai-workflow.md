@@ -14,3 +14,16 @@ How the AI-agent tooling for FridgeWise was set up.
 ## Key prompts
 
 Log important prompts here as the project evolves.
+
+## FridgeWise Lite – phase log
+
+| Phase | Agent / skill | Key prompt (summary) | Output | Human checkpoint |
+|---|---|---|---|---|
+| 0. Rename | Main agent | "Rename TaskMate → FridgeWise, verify build" | `com.example.fridgewise`, commit `chore: rename project to FridgeWise` | – |
+| 1. Inception | Main agent (analyst role) | "Product brief: problem, users, goals, metrics, v1.0 vs out-of-scope from full proposal" | [00-product-brief.md](00-product-brief.md) | – |
+| 2. Requirements | Main agent (analyst role) + `gh` | "User stories, Given/When/Then, MoSCoW; create backlog as GitHub Issues" | [01-requirements.md](01-requirements.md), issues #1–#5 with `story` + `priority:*` labels | – |
+| 3. UX/UI | Main agent + `claude-android-ninja` (theming, accessibility quick refs) | "Screens, Mermaid flow, ASCII wireframes with 4 states, M3 design system, components with @Preview before screen logic" | [02-ux-ui.md](02-ux-ui.md), `ui/theme/*`, `ui/components/*` | ⏸ Design approval |
+
+Notes:
+- The SDLC package has no separate analyst/architect agents; those roles are done by the main agent (Lead role). `sdlc-coder`, `sdlc-tester` and `sdlc-reviewer` are used from Phase 6.
+- `android preview render` (Android CLI) was tried for PNG previews but its first run was too slow (downloads the render engine); previews are reviewed in Android Studio instead.
