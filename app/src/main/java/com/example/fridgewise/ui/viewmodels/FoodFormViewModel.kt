@@ -2,9 +2,11 @@ package com.example.fridgewise.ui.viewmodels
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.ViewModelProvider.AndroidViewModelFactory.Companion.APPLICATION_KEY
+import androidx.lifecycle.createSavedStateHandle
 import androidx.lifecycle.viewModelScope
 import androidx.lifecycle.viewmodel.initializer
 import androidx.lifecycle.viewmodel.viewModelFactory
+import com.example.fridgewise.data.model.FoodItem
 import com.example.fridgewise.data.model.FoodUnit
 import com.example.fridgewise.data.model.StorageLocation
 import com.example.fridgewise.data.repository.FoodRepository
@@ -19,7 +21,10 @@ import kotlinx.coroutines.flow.receiveAsFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import java.time.Clock
+import java.text.DecimalFormat
+import java.text.DecimalFormatSymbols
 import java.time.LocalDate
+import java.util.Locale
 
 data class FoodFormUiState(
     val name: String = "",
@@ -31,6 +36,9 @@ data class FoodFormUiState(
     val priceText: String = "",
     val errors: FoodFormErrors = FoodFormErrors(),
     val isSaving: Boolean = false,
+    val isEditing: Boolean = false,
+    val isLoading: Boolean = false,
+    val notFound: Boolean = false,
 )
 
 sealed interface FoodFormEvent {
@@ -41,9 +49,52 @@ sealed interface FoodFormEvent {
 class FoodFormViewModel(
     private val repository: FoodRepository,
     private val clock: Clock,
+    private val itemId: Long? = null,
 ) : ViewModel() {
 
-    private val _uiState = MutableStateFlow(FoodFormUiState(purchaseDate = LocalDate.now(clock)))
+    private val _uiState = MutableStateFlow(
+        FoodFormUiState(
+            purchaseDate = LocalDate.now(clock),
+            isEditing = itemId != null,
+            isLoading = itemId != null,
+        ),
+    )
+
+    /** Edit mode only: the item as loaded, kept so [FoodItem.createdAt] survives the update. */
+    private var original: FoodItem? = null
+
+    init {
+        if (itemId != null) loadItem(itemId)
+    }
+
+    private fun loadItem(id: Long) {
+        viewModelScope.launch {
+            try {
+                val item = repository.getById(id)
+                if (item == null) {
+                    _uiState.update { it.copy(isLoading = false, notFound = true) }
+                    return@launch
+                }
+                original = item
+                _uiState.update {
+                    it.copy(
+                        name = item.name,
+                        quantityText = quantityToText(item.quantity),
+                        unit = item.unit,
+                        purchaseDate = item.purchaseDate,
+                        expiryDate = item.expiryDate,
+                        storage = item.storage,
+                        priceText = item.priceVnd?.toString().orEmpty(),
+                        isLoading = false,
+                    )
+                }
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                _uiState.update { it.copy(isLoading = false, notFound = true) }
+            }
+        }
+    }
     val uiState: StateFlow<FoodFormUiState> = _uiState.asStateFlow()
 
     private val eventChannel = Channel<FoodFormEvent>(Channel.BUFFERED)
@@ -75,7 +126,7 @@ class FoodFormViewModel(
 
     fun save() {
         val current = _uiState.value
-        if (current.isSaving) return
+        if (current.isSaving || current.isLoading || current.notFound) return
         val input = current.toInput()
         val errors = FoodFormValidator.validate(input)
         if (!errors.isValid) {
@@ -85,7 +136,12 @@ class FoodFormViewModel(
         _uiState.update { it.copy(isSaving = true, errors = errors) }
         viewModelScope.launch {
             try {
-                repository.add(input.toFoodItem(createdAt = clock.millis()))
+                val base = original
+                if (itemId != null && base != null) {
+                    repository.update(input.toFoodItem(id = itemId, createdAt = base.createdAt))
+                } else {
+                    repository.add(input.toFoodItem(createdAt = clock.millis()))
+                }
                 eventChannel.send(FoodFormEvent.Saved)
             } catch (e: CancellationException) {
                 throw e
@@ -107,10 +163,18 @@ class FoodFormViewModel(
     )
 
     companion object {
+        /** 1.0 -> "1", 0.5 -> "0,5": passes [FoodFormValidator.parseQuantity]. */
+        private fun quantityToText(quantity: Double): String =
+            DecimalFormat("0.##", DecimalFormatSymbols(Locale.forLanguageTag("vi-VN"))).format(quantity)
+
         val Factory = viewModelFactory {
             initializer {
                 val app = this[APPLICATION_KEY] as FridgeWiseApplication
-                FoodFormViewModel(app.container.foodRepository, app.container.clock)
+                FoodFormViewModel(
+                    app.container.foodRepository,
+                    app.container.clock,
+                    createSavedStateHandle().get<Long>("id"),
+                )
             }
         }
     }

@@ -15,10 +15,16 @@ private val dateFormatter: DateTimeFormatter = DateTimeFormatter.ofPattern("dd/M
 private val quantityFormat: NumberFormat =
     NumberFormat.getNumberInstance(Locale.forLanguageTag("vi-VN")).apply { maximumFractionDigits = 2 }
 
+private val priceFormat: NumberFormat =
+    NumberFormat.getNumberInstance(Locale.forLanguageTag("vi-VN")).apply { maximumFractionDigits = 0 }
+
 fun formatDate(date: LocalDate): String = date.format(dateFormatter)
 
 /** 1.0 -> "1", 0.5 -> "0,5" (Vietnamese decimal separator). */
 fun formatQuantity(quantity: Double): String = synchronized(quantityFormat) { quantityFormat.format(quantity) }
+
+/** 32000 -> "32.000 ₫" (vi-VN grouping). */
+fun formatPrice(priceVnd: Long): String = synchronized(priceFormat) { priceFormat.format(priceVnd) } + " ₫"
 
 /** Quantity plus unit label, e.g. "1 chai", "0,5 kg". */
 @Composable
