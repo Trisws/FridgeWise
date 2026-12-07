@@ -42,7 +42,9 @@ Model policy (decided by the human before US-2): routine plan-following work run
 | Story | PR | Agents | Review outcome | Human checkpoint |
 |---|---|---|---|---|
 | US-1 Dashboard (#1) | [#6](https://github.com/Trisws/TaskMate/pull/6) | coder → tester → reviewer → coder (fixes) → tester (tests) | CHANGES_REQUESTED: 3 major (undo snackbar never expired, no TalkBack delete, no add action) → fixed / deferred to #2 | Model-policy decision |
+| US-2 Add food (#2) | [#7](https://github.com/Trisws/TaskMate/pull/7) | coder (Sonnet) → tester (Sonnet) → reviewer (Opus) → coder/tester fixes (Sonnet) | CHANGES_REQUESTED: **blocker** – date field never opened the picker (clickable on a read-only TextField), so no item could be saved; Sonnet's own tests could not catch it → fixed with the M3 pointerInput pattern | – |
 
 Lessons from US-1:
 - CI had never passed since setup: `gradlew` was committed from Windows without the exec bit. Found only when the first PR ran CI → fixed with `git update-index --chmod=+x gradlew`.
+- US-2: the cross-model review paid off – Opus caught a Sonnet UI blocker that all JVM tests missed. Lesson: UI behaviour needs Compose UI tests (Phase 7).
 - Injecting `Dispatchers.Default` broke 19 tests until the tester passed the test dispatcher – a good example of why tests run on every change.
