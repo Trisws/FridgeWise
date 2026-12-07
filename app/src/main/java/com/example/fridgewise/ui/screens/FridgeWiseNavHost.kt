@@ -14,12 +14,14 @@ import androidx.navigation.navArgument
 import com.example.fridgewise.ui.screens.detail.FoodDetailScreen
 import com.example.fridgewise.ui.screens.dashboard.DashboardScreen
 import com.example.fridgewise.ui.screens.form.FoodFormScreen
+import com.example.fridgewise.ui.screens.settings.SettingsScreen
 
 private object Routes {
     const val DASHBOARD = "dashboard"
     const val FOOD_NEW = "food/new"
     const val FOOD_DETAIL = "food/{id}"
     const val FOOD_EDIT = "food/{id}/edit"
+    const val SETTINGS = "settings"
     fun detail(id: Long) = "food/$id"
     fun edit(id: Long) = "food/$id/edit"
 }
@@ -38,7 +40,13 @@ fun FridgeWiseNavHost(modifier: Modifier = Modifier) {
                 onAddClick = dropUnlessResumed {
                     navController.navigate(Routes.FOOD_NEW) { launchSingleTop = true }
                 },
+                onSettingsClick = dropUnlessResumed {
+                    navController.navigate(Routes.SETTINGS) { launchSingleTop = true }
+                },
             )
+        }
+        composable(Routes.SETTINGS) {
+            SettingsScreen(onBack = dropUnlessResumed { navController.popBackStack() })
         }
         composable(Routes.FOOD_NEW) { entry ->
             FoodFormScreen(
