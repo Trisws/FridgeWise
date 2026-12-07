@@ -48,7 +48,7 @@ class FoodFormValidatorTest {
 
     @Test
     fun `invalid quantities are QUANTITY_INVALID`() {
-        listOf("", "0", "-1", "abc", "NaN", "Infinity").forEach {
+        listOf("", "0", "-1", "abc", "NaN", "Infinity", "1.000", "2f", "1e3", "1.234", "0.00").forEach {
             assertEquals("quantity '$it'", FormError.QUANTITY_INVALID, FoodFormValidator.validate(input(quantity = it)).quantity)
             assertNull("quantity '$it'", FoodFormValidator.parseQuantity(it))
         }
@@ -60,6 +60,8 @@ class FoodFormValidatorTest {
         assertEquals(0.5, FoodFormValidator.parseQuantity("0,5")!!, 0.0)
         assertEquals(0.5, FoodFormValidator.parseQuantity("0.5")!!, 0.0)
         assertEquals(2.0, FoodFormValidator.parseQuantity(" 2 ")!!, 0.0)
+        assertEquals(1.25, FoodFormValidator.parseQuantity("1.25")!!, 0.0)
+        assertEquals(2.0, FoodFormValidator.parseQuantity("2")!!, 0.0)
         assertNull(FoodFormValidator.validate(input(quantity = " 2 ")).quantity)
     }
 
@@ -101,7 +103,7 @@ class FoodFormValidatorTest {
 
     @Test
     fun `invalid prices are PRICE_INVALID`() {
-        listOf("-5", "abc", "1e3", "12.5x").forEach {
+        listOf("-5", "abc", "1e3", "12.5x", "1.5", "1,2,3", "99999999999999999999").forEach {
             assertEquals("price '$it'", FormError.PRICE_INVALID, FoodFormValidator.validate(input(price = it)).price)
         }
     }

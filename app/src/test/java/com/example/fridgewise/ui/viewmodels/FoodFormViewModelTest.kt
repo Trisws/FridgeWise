@@ -5,7 +5,9 @@ import com.example.fridgewise.data.model.StorageLocation
 import com.example.fridgewise.testutil.FakeFoodRepository
 import com.example.fridgewise.testutil.MainDispatcherRule
 import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.withTimeoutOrNull
 import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -30,7 +32,7 @@ class FoodFormViewModelTest {
 
     private val repo = FakeFoodRepository()
 
-    private fun newVm() = FoodFormViewModel(repo, clock, mainDispatcherRule.testDispatcher)
+    private fun newVm() = FoodFormViewModel(repo, clock)
 
     private fun FoodFormViewModel.fillValid() {
         onNameChange("  Sữa tươi  ")
@@ -154,12 +156,20 @@ class FoodFormViewModelTest {
     }
 
     @Test
-    fun `two quick saves insert only one item`() = runTest {
+    fun `second save while first is suspended inserts one item and emits one Saved`() = runTest {
+        val gate = CompletableDeferred<Unit>()
+        repo.addGate = gate
         val vm = newVm()
         vm.fillValid()
         vm.save()
+        assertTrue(vm.uiState.value.isSaving)
         vm.save()
+        assertTrue(repo.snapshot.isEmpty())
+        gate.complete(Unit)
+        assertEquals(FoodFormEvent.Saved, vm.events.first())
         assertEquals(1, repo.snapshot.size)
+        // no second event queued
+        assertNull(withTimeoutOrNull(100) { vm.events.first() })
     }
 
     @Test
