@@ -20,6 +20,7 @@ import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExtendedFloatingActionButton
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
@@ -72,6 +73,7 @@ import java.time.LocalDate
 fun DashboardScreen(
     onItemClick: (Long) -> Unit,
     onAddClick: () -> Unit,
+    onSettingsClick: () -> Unit,
     viewModel: DashboardViewModel = viewModel(factory = DashboardViewModel.Factory),
 ) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
@@ -111,6 +113,7 @@ fun DashboardScreen(
         onDeleteItem = viewModel::deleteItem,
         onItemClick = onItemClick,
         onAddClick = onAddClick,
+        onSettingsClick = onSettingsClick,
     )
 }
 
@@ -128,11 +131,24 @@ fun DashboardContent(
     onDeleteItem: (Long) -> Unit,
     onItemClick: (Long) -> Unit,
     onAddClick: () -> Unit,
+    onSettingsClick: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
     Scaffold(
         modifier = modifier.fillMaxSize(),
-        topBar = { TopAppBar(title = { Text(stringResource(R.string.dashboard_title)) }) },
+        topBar = {
+            TopAppBar(
+                title = { Text(stringResource(R.string.dashboard_title)) },
+                actions = {
+                    IconButton(onClick = onSettingsClick) {
+                        Icon(
+                            painter = painterResource(R.drawable.ic_settings),
+                            contentDescription = stringResource(R.string.cd_settings),
+                        )
+                    }
+                },
+            )
+        },
         snackbarHost = { SnackbarHost(snackbarHostState) },
         floatingActionButton = {
             ExtendedFloatingActionButton(
@@ -391,6 +407,7 @@ private fun DashboardContentPreview() {
             onDeleteItem = {},
             onItemClick = {},
             onAddClick = {},
+            onSettingsClick = {},
         )
     }
 }
@@ -410,6 +427,7 @@ private fun DashboardEmptyPreview() {
             onDeleteItem = {},
             onItemClick = {},
             onAddClick = {},
+            onSettingsClick = {},
         )
     }
 }

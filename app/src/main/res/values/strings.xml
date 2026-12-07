@@ -102,4 +102,18 @@
     <string name="price_vnd">%1$s ₫</string>
     <string name="detail_not_found">Không tìm thấy thực phẩm này.</string>
     <string name="action_back_to_list">Về danh sách</string>
+    <!-- Settings (US-4) -->
+    <string name="settings_title">Cài đặt</string>
+    <string name="cd_settings">Cài đặt</string>
+    <string name="settings_reminders_title">Nhắc hạn sử dụng</string>
+    <string name="settings_reminders_description">Mỗi ngày một thông báo về các món sắp hết hạn (≤ 3 ngày).</string>
+    <string name="settings_permission_denied">Ứng dụng chưa được phép gửi thông báo. Bật trong Cài đặt hệ thống.</string>
+    <string name="action_open_settings">Mở cài đặt</string>
+
+    <!-- Expiry reminder notification (US-4) -->
+    <string name="reminder_channel_name">Nhắc hạn sử dụng</string>
+    <string name="reminder_title">%1$d món sắp hết hạn</string>
+    <string name="reminder_line_today">• %1$s – hôm nay</string>
+    <string name="reminder_line_days">• %1$s – còn %2$d ngày</string>
+    <string name="reminder_more">+%1$d món khác</string>
 </resources>
