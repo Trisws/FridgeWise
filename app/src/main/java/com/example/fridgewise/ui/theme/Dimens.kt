@@ -14,4 +14,7 @@ object Dimens {
     val minTouchTarget = 48.dp
     val listRowMinHeight = 72.dp
     val statusStripeWidth = 4.dp
+
+    /** Extra bottom list padding so the FAB never covers the last row. */
+    val fabClearance = 88.dp
 }

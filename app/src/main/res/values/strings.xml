@@ -66,4 +66,24 @@
     <string name="delete_confirm_message">Thao tác này không thể hoàn tác.</string>
     <string name="action_delete">Xoá</string>
     <string name="action_cancel">Huỷ</string>
+    <!-- Add food form -->
+    <string name="form_title_add">Thêm thực phẩm</string>
+    <string name="cd_back">Quay lại</string>
+    <string name="field_name">Tên thực phẩm *</string>
+    <string name="field_quantity">Số lượng *</string>
+    <string name="field_storage">Nơi bảo quản</string>
+    <string name="field_unit">Đơn vị</string>
+    <string name="field_purchase_date">Ngày mua</string>
+    <string name="field_expiry_date">Hạn sử dụng *</string>
+    <string name="field_price">Giá (VND, không bắt buộc)</string>
+    <string name="date_placeholder">Chọn ngày</string>
+    <string name="cd_pick_date">Chọn ngày</string>
+    <string name="action_save">Lưu</string>
+    <string name="action_ok">OK</string>
+    <string name="error_name_required">Vui lòng nhập tên</string>
+    <string name="error_quantity_invalid">Số lượng phải lớn hơn 0</string>
+    <string name="error_expiry_required">Vui lòng chọn hạn sử dụng</string>
+    <string name="error_expiry_before_purchase">Hạn dùng phải sau hoặc bằng ngày mua</string>
+    <string name="error_price_invalid">Giá không hợp lệ</string>
+    <string name="save_failed">Không lưu được, vui lòng thử lại</string>
 </resources>

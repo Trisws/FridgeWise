@@ -14,6 +14,7 @@ import com.example.fridgewise.data.model.StorageLocation
 import com.example.fridgewise.data.model.TextNormalizer
 import com.example.fridgewise.data.repository.FoodRepository
 import com.example.fridgewise.di.FridgeWiseApplication
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
@@ -125,14 +126,14 @@ class DashboardViewModel(
 
     fun deleteItem(id: Long) {
         viewModelScope.launch {
-            runCatching {
+            try {
                 val item = repository.getById(id) ?: return@launch
                 repository.delete(id)
-                item
-            }.onSuccess { item ->
                 lastDeleted = item
                 eventChannel.send(DashboardEvent.ShowUndo(item.name))
-            }.onFailure {
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
                 eventChannel.send(DashboardEvent.ShowError)
             }
         }
@@ -142,8 +143,13 @@ class DashboardViewModel(
         val item = lastDeleted ?: return
         lastDeleted = null
         viewModelScope.launch {
-            runCatching { repository.restore(item) }
-                .onFailure { eventChannel.send(DashboardEvent.ShowError) }
+            try {
+                repository.restore(item)
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                eventChannel.send(DashboardEvent.ShowError)
+            }
         }
     }
 

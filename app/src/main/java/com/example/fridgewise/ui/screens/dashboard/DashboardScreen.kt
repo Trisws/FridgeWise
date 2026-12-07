@@ -17,6 +17,7 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.ExtendedFloatingActionButton
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -70,6 +71,7 @@ import java.time.LocalDate
 @Composable
 fun DashboardScreen(
     onItemClick: (Long) -> Unit,
+    onAddClick: () -> Unit,
     viewModel: DashboardViewModel = viewModel(factory = DashboardViewModel.Factory),
 ) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
@@ -108,6 +110,7 @@ fun DashboardScreen(
         onRetry = viewModel::retry,
         onDeleteItem = viewModel::deleteItem,
         onItemClick = onItemClick,
+        onAddClick = onAddClick,
     )
 }
 
@@ -124,12 +127,20 @@ fun DashboardContent(
     onRetry: () -> Unit,
     onDeleteItem: (Long) -> Unit,
     onItemClick: (Long) -> Unit,
+    onAddClick: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
     Scaffold(
         modifier = modifier.fillMaxSize(),
         topBar = { TopAppBar(title = { Text(stringResource(R.string.dashboard_title)) }) },
         snackbarHost = { SnackbarHost(snackbarHostState) },
+        floatingActionButton = {
+            ExtendedFloatingActionButton(
+                onClick = onAddClick,
+                icon = { Icon(painter = painterResource(R.drawable.ic_add), contentDescription = null) },
+                text = { Text(stringResource(R.string.action_add_food)) },
+            )
+        },
     ) { innerPadding ->
         when {
             state.isLoading -> Box(
@@ -156,6 +167,7 @@ fun DashboardContent(
                 onClearFilters = onClearFilters,
                 onDeleteItem = onDeleteItem,
                 onItemClick = onItemClick,
+                onAddClick = onAddClick,
             )
         }
     }
@@ -171,6 +183,7 @@ private fun DashboardList(
     onClearFilters: () -> Unit,
     onDeleteItem: (Long) -> Unit,
     onItemClick: (Long) -> Unit,
+    onAddClick: () -> Unit,
 ) {
     val layoutDirection = LocalLayoutDirection.current
     LazyColumn(
@@ -180,7 +193,7 @@ private fun DashboardList(
             start = contentPadding.calculateStartPadding(layoutDirection) + Dimens.screenPadding,
             top = contentPadding.calculateTopPadding() + Dimens.sm,
             end = contentPadding.calculateEndPadding(layoutDirection) + Dimens.screenPadding,
-            bottom = contentPadding.calculateBottomPadding() + Dimens.sm,
+            bottom = contentPadding.calculateBottomPadding() + Dimens.fabClearance,
         ),
         verticalArrangement = Arrangement.spacedBy(Dimens.sm),
     ) {
@@ -213,6 +226,8 @@ private fun DashboardList(
                     icon = R.drawable.ic_fridge,
                     title = stringResource(R.string.empty_fridge_title),
                     message = stringResource(R.string.empty_fridge_message),
+                    actionLabel = stringResource(R.string.action_add_food),
+                    onAction = onAddClick,
                 )
             }
 
@@ -375,6 +390,7 @@ private fun DashboardContentPreview() {
             onRetry = {},
             onDeleteItem = {},
             onItemClick = {},
+            onAddClick = {},
         )
     }
 }
@@ -393,6 +409,7 @@ private fun DashboardEmptyPreview() {
             onRetry = {},
             onDeleteItem = {},
             onItemClick = {},
+            onAddClick = {},
         )
     }
 }

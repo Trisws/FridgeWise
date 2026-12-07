@@ -36,6 +36,12 @@ class FakeFoodRepository(initial: List<FoodItem> = emptyList()) : FoodRepository
     /** When true, delete() throws. */
     var failDelete = false
 
+    /** When set, add() suspends until completed before inserting. */
+    var addGate: kotlinx.coroutines.CompletableDeferred<Unit>? = null
+
+    /** When true, add() throws. */
+    var failAdd = false
+
     /** When true, restore() throws. */
     var failRestore = false
 
@@ -53,7 +59,11 @@ class FakeFoodRepository(initial: List<FoodItem> = emptyList()) : FoodRepository
 
     override suspend fun getById(id: Long): FoodItem? = items.value.firstOrNull { it.id == id }
 
-    override suspend fun add(item: FoodItem): Long = seed(item.copy(id = 0))
+    override suspend fun add(item: FoodItem): Long {
+        addGate?.await()
+        if (failAdd) throw IllegalStateException("add failed")
+        return seed(item.copy(id = 0))
+    }
 
     override suspend fun update(item: FoodItem) {
         items.value = sorted(items.value.map { if (it.id == item.id) item else it })
