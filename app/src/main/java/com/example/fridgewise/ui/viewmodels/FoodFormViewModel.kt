@@ -9,8 +9,7 @@ import com.example.fridgewise.data.model.FoodUnit
 import com.example.fridgewise.data.model.StorageLocation
 import com.example.fridgewise.data.repository.FoodRepository
 import com.example.fridgewise.di.FridgeWiseApplication
-import kotlinx.coroutines.CoroutineDispatcher
-import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -42,7 +41,6 @@ sealed interface FoodFormEvent {
 class FoodFormViewModel(
     private val repository: FoodRepository,
     private val clock: Clock,
-    @Suppress("unused") private val defaultDispatcher: CoroutineDispatcher = Dispatchers.Default,
 ) : ViewModel() {
 
     private val _uiState = MutableStateFlow(FoodFormUiState(purchaseDate = LocalDate.now(clock)))
@@ -86,12 +84,15 @@ class FoodFormViewModel(
         }
         _uiState.update { it.copy(isSaving = true, errors = errors) }
         viewModelScope.launch {
-            runCatching { repository.add(input.toFoodItem(createdAt = clock.millis())) }
-                .onSuccess { eventChannel.send(FoodFormEvent.Saved) }
-                .onFailure {
-                    _uiState.update { it.copy(isSaving = false) }
-                    eventChannel.send(FoodFormEvent.ShowError)
-                }
+            try {
+                repository.add(input.toFoodItem(createdAt = clock.millis()))
+                eventChannel.send(FoodFormEvent.Saved)
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                _uiState.update { it.copy(isSaving = false) }
+                eventChannel.send(FoodFormEvent.ShowError)
+            }
         }
     }
 

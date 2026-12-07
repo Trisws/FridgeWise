@@ -41,15 +41,21 @@ object FoodFormValidator {
         price = if (input.priceText.isNotBlank() && parsePrice(input.priceText) == null) FormError.PRICE_INVALID else null,
     )
 
-    /** Accepts ',' or '.' as decimal separator; returns null unless the value is finite and > 0. */
-    fun parseQuantity(text: String): Double? =
-        text.trim().replace(',', '.').toDoubleOrNull()?.takeIf { it.isFinite() && it > 0.0 }
+    private val quantityRegex = Regex("""^\d+([.,]\d{1,2})?$""")
+    private val priceRegex = Regex("""^\d{1,3}([., ]\d{3})+$|^\d+$""")
 
-    /** Blank -> null. Otherwise digits only after stripping spaces and '.'/',' separators; null if invalid. */
+    /** Accepts ',' or '.' as decimal separator (max 2 decimals); null unless the value is finite and > 0. */
+    fun parseQuantity(text: String): Double? {
+        val t = text.trim()
+        if (!quantityRegex.matches(t)) return null
+        return t.replace(',', '.').toDoubleOrNull()?.takeIf { it.isFinite() && it > 0.0 }
+    }
+
+    /** Digits, optionally grouped by '.', ',' or space in thousands; null if invalid or overflowing. */
     fun parsePrice(text: String): Long? {
-        val digits = text.filterNot { it.isWhitespace() || it == '.' || it == ',' }
-        if (digits.isEmpty() || !digits.all { it in '0'..'9' }) return null
-        return digits.toLongOrNull()
+        val t = text.trim()
+        if (!priceRegex.matches(t)) return null
+        return t.filter { it in '0'..'9' }.toLongOrNull()
     }
 }
 

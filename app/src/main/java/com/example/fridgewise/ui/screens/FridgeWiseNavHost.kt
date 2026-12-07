@@ -21,7 +21,7 @@ fun FridgeWiseNavHost(modifier: Modifier = Modifier) {
             // Detail route (food/{id}) arrives with US-3.
             DashboardScreen(
                 onItemClick = {},
-                onAddClick = { navController.navigate(Routes.FOOD_NEW) },
+                onAddClick = { navController.navigate(Routes.FOOD_NEW) { launchSingleTop = true } },
             )
         }
         composable(Routes.FOOD_NEW) {

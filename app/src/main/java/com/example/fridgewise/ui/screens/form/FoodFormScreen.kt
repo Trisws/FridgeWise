@@ -1,7 +1,11 @@
 package com.example.fridgewise.ui.screens.form
 
 import androidx.annotation.StringRes
-import androidx.compose.foundation.clickable
+import androidx.compose.foundation.gestures.awaitEachGesture
+import androidx.compose.foundation.gestures.awaitFirstDown
+import androidx.compose.foundation.gestures.waitForUpOrCancellation
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.consumeWindowInsets
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
@@ -48,9 +52,13 @@ import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.semantics.Role
-import androidx.compose.ui.semantics.role
-import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.input.pointer.PointerEventPass
+import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.platform.LocalFocusManager
+import androidx.compose.ui.text.input.ImeAction
+import androidx.compose.foundation.text.KeyboardActions
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.tooling.preview.PreviewLightDark
@@ -127,6 +135,7 @@ fun FoodFormContent(
     modifier: Modifier = Modifier,
 ) {
     val layoutDirection = LocalLayoutDirection.current
+    val focusManager = LocalFocusManager.current
     Scaffold(
         modifier = modifier.fillMaxSize(),
         topBar = {
@@ -147,6 +156,7 @@ fun FoodFormContent(
         Column(
             modifier = Modifier
                 .fillMaxSize()
+                .consumeWindowInsets(innerPadding)
                 .imePadding()
                 .verticalScroll(rememberScrollState())
                 .padding(
@@ -165,7 +175,10 @@ fun FoodFormContent(
                 modifier = Modifier.fillMaxWidth(),
                 label = { Text(stringResource(R.string.field_name)) },
                 singleLine = true,
-                keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Sentences),
+                keyboardOptions = KeyboardOptions(
+                    capitalization = KeyboardCapitalization.Sentences,
+                    imeAction = ImeAction.Next,
+                ),
                 isError = state.errors.name != null,
                 supportingText = errorText(state.errors.name),
             )
@@ -177,7 +190,7 @@ fun FoodFormContent(
                     modifier = Modifier.weight(1f),
                     label = { Text(stringResource(R.string.field_quantity)) },
                     singleLine = true,
-                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
+                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal, imeAction = ImeAction.Next),
                     isError = state.errors.quantity != null,
                     supportingText = errorText(state.errors.quantity),
                 )
@@ -200,6 +213,10 @@ fun FoodFormContent(
                 error = state.errors.expiry,
             )
 
+            Text(
+                text = stringResource(R.string.field_storage),
+                style = MaterialTheme.typography.labelLarge,
+            )
             SingleChoiceSegmentedButtonRow(modifier = Modifier.fillMaxWidth()) {
                 val options = StorageLocation.entries
                 options.forEachIndexed { index, location ->
@@ -226,7 +243,8 @@ fun FoodFormContent(
                 modifier = Modifier.fillMaxWidth(),
                 label = { Text(stringResource(R.string.field_price)) },
                 singleLine = true,
-                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
+                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number, imeAction = ImeAction.Done),
+                keyboardActions = KeyboardActions(onDone = { focusManager.clearFocus() }),
                 isError = state.errors.price != null,
                 supportingText = errorText(state.errors.price),
             )
@@ -286,27 +304,39 @@ private fun DateField(
     modifier: Modifier = Modifier,
     error: FormError? = null,
 ) {
-    var showPicker by remember { mutableStateOf(false) }
+    var showPicker by rememberSaveable { mutableStateOf(false) }
     val pickDateLabel = stringResource(R.string.cd_pick_date)
 
-    OutlinedTextField(
-        value = date?.let { formatDate(it) }.orEmpty(),
-        onValueChange = {},
-        readOnly = true,
-        singleLine = true,
-        label = { Text(label) },
-        placeholder = { Text(stringResource(R.string.date_placeholder)) },
-        trailingIcon = {
-            Icon(painter = painterResource(R.drawable.ic_calendar), contentDescription = null)
-        },
-        isError = error != null,
-        supportingText = errorText(error),
-        // Disabled text-field state would swallow clicks; an overlay clickable on the field keeps it accessible.
-        modifier = modifier
-            .fillMaxWidth()
-            .clickable(onClickLabel = pickDateLabel, role = Role.Button) { showPicker = true }
-            .semantics { role = Role.Button },
-    )
+    Box(modifier = modifier.fillMaxWidth()) {
+        OutlinedTextField(
+            value = date?.let { formatDate(it) }.orEmpty(),
+            onValueChange = {},
+            readOnly = true,
+            singleLine = true,
+            label = { Text(label) },
+            placeholder = { Text(stringResource(R.string.date_placeholder)) },
+            trailingIcon = {
+                IconButton(onClick = { showPicker = true }) {
+                    Icon(
+                        painter = painterResource(R.drawable.ic_calendar),
+                        contentDescription = pickDateLabel,
+                    )
+                }
+            },
+            isError = error != null,
+            supportingText = errorText(error),
+            // The inner text field consumes taps even when read-only, so observe them on the Initial pass.
+            modifier = Modifier
+                .fillMaxWidth()
+                .pointerInput(Unit) {
+                    awaitEachGesture {
+                        awaitFirstDown(pass = PointerEventPass.Initial)
+                        val up = waitForUpOrCancellation(pass = PointerEventPass.Initial)
+                        if (up != null) showPicker = true
+                    }
+                },
+        )
+    }
 
     if (showPicker) {
         val pickerState = rememberDatePickerState(

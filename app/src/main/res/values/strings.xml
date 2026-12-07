@@ -71,6 +71,7 @@
     <string name="cd_back">Quay lại</string>
     <string name="field_name">Tên thực phẩm *</string>
     <string name="field_quantity">Số lượng *</string>
+    <string name="field_storage">Nơi bảo quản</string>
     <string name="field_unit">Đơn vị</string>
     <string name="field_purchase_date">Ngày mua</string>
     <string name="field_expiry_date">Hạn sử dụng *</string>
