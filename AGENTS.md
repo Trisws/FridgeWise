@@ -14,9 +14,11 @@ This file is the single source of truth for any AI agent working in this repo.
 - Installed skills (e.g. `claude-android-ninja`) mention Hilt, Retrofit, Navigation3, Room 3 – ignore those parts; this stack wins.
 
 ## Packages (`com.example.fridgewise`)
-- `data/` – `entity`, `dao`, `db`, `repository`
+- `data/` – `model` (domain types + pure logic), `entity`, `dao`, `db`, `repository`
 - `ui/` – `screens`, `components`, `viewmodels`, `theme`
 - `di/` – `AppContainer`
+- `work/` – WorkManager worker, scheduler, notifier
+- Architecture details: `docs/03-architecture.md`
 
 ## Commands
 - Build: `./gradlew assembleDebug`
