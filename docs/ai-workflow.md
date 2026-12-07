@@ -51,3 +51,16 @@ Lessons from US-1:
 - US-4: even code written by Opus had 2 major issues found by an Opus reviewer with a fresh context – review value comes from the separate role/context, not only from a different model.
 - US-2: the cross-model review paid off – Opus caught a Sonnet UI blocker that all JVM tests missed. Lesson: UI behaviour needs Compose UI tests (Phase 7).
 - Injecting `Dispatchers.Default` broke 19 tests until the tester passed the test dispatcher – a good example of why tests run on every change.
+
+### Phase 7 – testing log
+
+| Step | Agent / model | Key prompt (summary) | Output | Human checkpoint |
+|---|---|---|---|---|
+| Instrumented tests | `sdlc-tester` (Sonnet) | "Write instrumented tests only, no production changes: DAO on in-memory Room, WorkManager scheduler + worker with `work-testing`, prefs persistence, Compose UI 'add food → appears in dashboard, counters update'; run on the emulator; report a production bug instead of weakening a test" | 5 classes, 26 tests in `app/src/androidTest` (25 + 1 after review) | – |
+| Verification | Lead (Opus) | Re-ran `lint test assembleDebug connectedDebugAndroidTest` itself instead of trusting the agent report | 120 unit + 26 instrumented, 0 failures | – |
+| Manual QA checklist | Lead (Opus) | "Map every acceptance criterion to a manual check with a pass/fail column" | [05-testing.md](05-testing.md) §4, 34 rows | ⏸ Human runs the checklist |
+
+Lessons:
+- The Compose UI test failed first with `NoSuchMethodError` – not an app bug but a dependency skew: the app APK carried kotlinx-coroutines 1.9.0 (transitive) while the test APK expected 1.11.0. JVM tests can't see this class of problem; only running on a device did. Fixed with a version constraint on the existing transitive artifact (no new library). The reviewer pointed out that a debug-only constraint would leave release on 1.9.0, untested, so it now applies to all variants.
+- The UI test taps the read-only expiry field itself, so the US-2 blocker now has an automated regression test.
+- Instrumented tests are not in CI (no emulator on the runner) – a conscious trade-off for v1.0, noted for the retrospective.
