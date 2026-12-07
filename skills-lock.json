@@ -1,0 +1,13 @@
+{
+  "skills": {
+    "claude-android-ninja": {
+      "commit": "5d40f862493a5e43daffa2cfaf5619a013b8f114",
+      "computedHash": "fc9cbce3fae56565c0d3545f560982ea3066e7245a3926bb78cb4fd5cbff5b87",
+      "installMode": "copy",
+      "skillPath": "SKILL.md",
+      "source": "Drjacky/claude-android-ninja",
+      "sourceType": "github"
+    }
+  },
+  "version": 2
+}
