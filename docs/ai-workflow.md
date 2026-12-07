@@ -1,6 +1,6 @@
 # AI Workflow Log
 
-How the AI-agent tooling for TaskMate was set up.
+How the AI-agent tooling for FridgeWise was set up.
 
 | Step | Tool/repo | What it controls | Files added |
 |------|-----------|------------------|-------------|

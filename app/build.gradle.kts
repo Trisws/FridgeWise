@@ -4,13 +4,13 @@ plugins {
 }
 
 android {
-    namespace = "com.example.taskmate"
+    namespace = "com.example.fridgewise"
     compileSdk {
         version = release(37) { minorApiLevel = 1 }
     }
 
     defaultConfig {
-        applicationId = "com.example.taskmate"
+        applicationId = "com.example.fridgewise"
         minSdk = 26
         targetSdk = 37
         versionCode = 1

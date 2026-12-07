@@ -1,4 +1,4 @@
-package com.example.taskmate.ui.theme
+package com.example.fridgewise.ui.theme
 
 import android.os.Build
 import androidx.compose.foundation.isSystemInDarkTheme
@@ -14,7 +14,7 @@ private val DarkColors = darkColorScheme()
 private val LightColors = lightColorScheme()
 
 @Composable
-fun TaskMateTheme(
+fun FridgeWiseTheme(
     darkTheme: Boolean = isSystemInDarkTheme(),
     dynamicColor: Boolean = true,
     content: @Composable () -> Unit,

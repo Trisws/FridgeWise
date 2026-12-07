@@ -19,5 +19,5 @@ dependencyResolutionManagement {
     }
 }
 
-rootProject.name = "TaskMate"
+rootProject.name = "FridgeWise"
 include(":app")

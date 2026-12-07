@@ -1,6 +1,6 @@
-# TaskMate – Agent Rules
+# FridgeWise – Agent Rules
 
-TaskMate is a small Android to-do app, used as a demo for the "AI/Agents + SDLC for Mobile Dev" seminar.
+FridgeWise Lite is a small offline Android app that tracks household fridge food and expiry dates (a slice of the FridgeWise course project), used as a demo for the "AI/Agents + SDLC for Mobile Dev" seminar.
 This file is the single source of truth for any AI agent working in this repo.
 
 ## Locked stack
@@ -13,7 +13,7 @@ This file is the single source of truth for any AI agent working in this repo.
 - **Forbidden:** Hilt, XML layouts, any new library without asking first.
 - Installed skills (e.g. `claude-android-ninja`) mention Hilt, Retrofit, Navigation3, Room 3 – ignore those parts; this stack wins.
 
-## Packages (`com.example.taskmate`)
+## Packages (`com.example.fridgewise`)
 - `data/` – `entity`, `dao`, `db`, `repository`
 - `ui/` – `screens`, `components`, `viewmodels`, `theme`
 - `di/` – `AppContainer`
