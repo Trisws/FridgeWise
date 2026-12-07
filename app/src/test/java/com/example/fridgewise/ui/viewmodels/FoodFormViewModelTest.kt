@@ -284,4 +284,40 @@ class FoodFormViewModelTest {
         assertTrue(repo.snapshot.isEmpty())
         assertNull(withTimeoutOrNull(100) { vm.events.first() })
     }
+
+    @Test
+    fun `edit mode getById failure sets loadError not notFound and save is ignored`() = runTest {
+        repo.seedItem(existing)
+        repo.failGetById = true
+        val vm = editVm()
+        val s = vm.uiState.value
+        assertTrue(s.loadError)
+        assertFalse(s.notFound)
+        assertFalse(s.isLoading)
+        vm.onNameChange("Changed")
+        vm.save()
+        assertEquals("Thịt bò", repo.snapshot.single().name)
+        assertNull(withTimeoutOrNull(100) { vm.events.first() })
+    }
+
+    @Test
+    fun `save while loading is ignored then prefill completes`() = runTest {
+        repo.seedItem(existing)
+        val gate = CompletableDeferred<Unit>()
+        repo.getByIdGate = gate
+        val vm = editVm()
+        assertTrue(vm.uiState.value.isLoading)
+        vm.onNameChange("Changed")
+        vm.onExpiryDateChange(today.plusDays(1))
+        vm.save()
+        assertFalse(vm.uiState.value.isSaving)
+        assertEquals("Thịt bò", repo.snapshot.single().name)
+        assertNull(withTimeoutOrNull(100) { vm.events.first() })
+
+        gate.complete(Unit)
+        val s = vm.uiState.value
+        assertFalse(s.isLoading)
+        assertEquals("Thịt bò", s.name)
+        assertEquals("0,5", s.quantityText)
+    }
 }

@@ -37,17 +37,15 @@ class FormattersTest {
     }
 
     @Test
-    fun `formatPrice has digits grouping and dong suffix`() {
+    fun `formatPrice returns grouped number only without dong sign`() {
         val text = formatPrice(32000)
         assertEquals("32000", text.filter { it.isDigit() })
-        assertTrue(text, text.endsWith(" ₫"))
+        assertFalse(text, text.contains("₫"))
         assertTrue(text, text.startsWith("32"))
     }
 
     @Test
     fun `formatPrice of zero`() {
-        val text = formatPrice(0)
-        assertEquals("0", text.filter { it.isDigit() })
-        assertTrue(text, text.endsWith(" ₫"))
+        assertEquals("0", formatPrice(0))
     }
 }

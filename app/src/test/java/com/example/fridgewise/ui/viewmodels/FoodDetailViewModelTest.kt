@@ -162,4 +162,29 @@ class FoodDetailViewModelTest {
         collect(v)
         assertEquals(FoodDetailUiState.Error, v.uiState.value)
     }
+
+    @Test
+    fun `double confirmDelete while in flight deletes once and emits one Deleted`() = runTest {
+        val gate = kotlinx.coroutines.CompletableDeferred<Unit>()
+        repo.deleteGate = gate
+        val v = vm(1)
+        collect(v)
+        v.confirmDelete()
+        v.confirmDelete()
+        gate.complete(Unit)
+        assertEquals(FoodDetailEvent.Deleted, v.events.first())
+        assertNull(withTimeoutOrNull(100) { v.events.first() })
+        assertEquals(1, repo.deleteCalls)
+    }
+
+    @Test
+    fun `sequential confirmDelete deletes once and emits one Deleted`() = runTest {
+        val v = vm(1)
+        collect(v)
+        v.confirmDelete()
+        assertEquals(FoodDetailEvent.Deleted, v.events.first())
+        v.confirmDelete()
+        assertNull(withTimeoutOrNull(100) { v.events.first() })
+        assertEquals(1, repo.deleteCalls)
+    }
 }
