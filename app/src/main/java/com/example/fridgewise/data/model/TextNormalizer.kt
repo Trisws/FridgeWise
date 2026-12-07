@@ -9,8 +9,7 @@ object TextNormalizer {
     fun normalize(s: String): String {
         val decomposed = Normalizer.normalize(s.lowercase(), Normalizer.Form.NFD)
         return combiningMarks.replace(decomposed, "")
-            .replace('đ', 'd')
-            .replace('Đ', 'd')
+            .replace('đ', 'd') // 'Đ' is already lowercased to 'đ'; 'đ' has no NFD decomposition.
             .trim()
     }
 }

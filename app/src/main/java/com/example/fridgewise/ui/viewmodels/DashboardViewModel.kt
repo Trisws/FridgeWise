@@ -14,6 +14,9 @@ import com.example.fridgewise.data.model.StorageLocation
 import com.example.fridgewise.data.model.TextNormalizer
 import com.example.fridgewise.data.repository.FoodRepository
 import com.example.fridgewise.di.FridgeWiseApplication
+import kotlinx.coroutines.CoroutineDispatcher
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -21,6 +24,8 @@ import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.catch
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.flatMapLatest
+import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.flow.receiveAsFlow
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
@@ -51,11 +56,13 @@ data class DashboardUiState(
 
 sealed interface DashboardEvent {
     data class ShowUndo(val itemName: String) : DashboardEvent
+    data object ShowError : DashboardEvent
 }
 
 class DashboardViewModel(
     private val repository: FoodRepository,
     private val clock: Clock,
+    private val defaultDispatcher: CoroutineDispatcher = Dispatchers.Default,
 ) : ViewModel() {
 
     private val query = MutableStateFlow("")
@@ -67,26 +74,36 @@ class DashboardViewModel(
 
     private var lastDeleted: FoodItem? = null
 
-    val uiState: StateFlow<DashboardUiState> =
-        combine(repository.observeAll(), query, storageFilter, statusFilter) { all, q, storage, status ->
-            val today = LocalDate.now(clock)
-            val normalizedQuery = TextNormalizer.normalize(q)
-            val items = all
-                .map { it.toUi(today) }
-                .filter { normalizedQuery.isEmpty() || TextNormalizer.normalize(it.name).contains(normalizedQuery) }
-                .filter { storage == null || it.storage == storage }
-                .filter { status == null || it.status == status }
-            DashboardUiState(
-                summary = ExpiryCalculator.summary(all, today),
-                items = items,
-                query = q,
-                storageFilter = storage,
-                statusFilter = status,
-                hasAnyItems = all.isNotEmpty(),
-            )
+    /** Incremented by [retry] to restart the repository read after an error. */
+    private val retryTrigger = MutableStateFlow(0)
+
+    @OptIn(ExperimentalCoroutinesApi::class)
+    val uiState: StateFlow<DashboardUiState> = retryTrigger
+        .flatMapLatest {
+            combine(repository.observeAll(), query, storageFilter, statusFilter) { all, q, storage, status ->
+                val today = LocalDate.now(clock)
+                val normalizedQuery = TextNormalizer.normalize(q)
+                val items = all
+                    .map { it.toUi(today) }
+                    .filter { normalizedQuery.isEmpty() || TextNormalizer.normalize(it.name).contains(normalizedQuery) }
+                    .filter { storage == null || it.storage == storage }
+                    .filter { status == null || it.status == status }
+                DashboardUiState(
+                    summary = ExpiryCalculator.summary(all, today),
+                    items = items,
+                    query = q,
+                    storageFilter = storage,
+                    statusFilter = status,
+                    hasAnyItems = all.isNotEmpty(),
+                )
+            }.catch { emit(DashboardUiState(error = true)) }
         }
-            .catch { emit(DashboardUiState(error = true)) }
-            .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), DashboardUiState(isLoading = true))
+        .flowOn(defaultDispatcher)
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), DashboardUiState(isLoading = true))
+
+    fun retry() {
+        retryTrigger.value++
+    }
 
     fun onQueryChange(value: String) {
         query.value = value
@@ -108,17 +125,31 @@ class DashboardViewModel(
 
     fun deleteItem(id: Long) {
         viewModelScope.launch {
-            val item = repository.getById(id) ?: return@launch
-            repository.delete(id)
-            lastDeleted = item
-            eventChannel.send(DashboardEvent.ShowUndo(item.name))
+            runCatching {
+                val item = repository.getById(id) ?: return@launch
+                repository.delete(id)
+                item
+            }.onSuccess { item ->
+                lastDeleted = item
+                eventChannel.send(DashboardEvent.ShowUndo(item.name))
+            }.onFailure {
+                eventChannel.send(DashboardEvent.ShowError)
+            }
         }
     }
 
     fun undoDelete() {
         val item = lastDeleted ?: return
         lastDeleted = null
-        viewModelScope.launch { repository.restore(item) }
+        viewModelScope.launch {
+            runCatching { repository.restore(item) }
+                .onFailure { eventChannel.send(DashboardEvent.ShowError) }
+        }
+    }
+
+    /** Undo snackbar timed out or was dismissed: the deletion is final. */
+    fun onUndoExpired() {
+        lastDeleted = null
     }
 
     private fun FoodItem.toUi(today: LocalDate) = FoodItemUi(

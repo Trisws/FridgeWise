@@ -7,6 +7,8 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.calculateEndPadding
+import androidx.compose.foundation.layout.calculateStartPadding
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
@@ -21,6 +23,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarHost
+import androidx.compose.material3.SnackbarDuration
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.SnackbarResult
 import androidx.compose.material3.SwipeToDismissBox
@@ -33,9 +36,13 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.CustomAccessibilityAction
+import androidx.compose.ui.semantics.customActions
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.tooling.preview.PreviewLightDark
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
@@ -48,7 +55,8 @@ import com.example.fridgewise.ui.components.EmptyState
 import com.example.fridgewise.ui.components.FoodItemRow
 import com.example.fridgewise.ui.components.StorageFilterChips
 import com.example.fridgewise.ui.components.SummaryCard
-import com.example.fridgewise.ui.components.labelRes
+import com.example.fridgewise.ui.components.formatDate
+import com.example.fridgewise.ui.components.quantityText
 import com.example.fridgewise.ui.theme.Dimens
 import com.example.fridgewise.ui.theme.FridgeWiseTheme
 import com.example.fridgewise.ui.viewmodels.DashboardEvent
@@ -57,9 +65,6 @@ import com.example.fridgewise.ui.viewmodels.DashboardViewModel
 import com.example.fridgewise.ui.viewmodels.FoodItemUi
 import kotlinx.coroutines.flow.collectLatest
 import java.time.LocalDate
-import java.time.format.DateTimeFormatter
-
-private val expiryFormatter: DateTimeFormatter = DateTimeFormatter.ofPattern("dd/MM/yyyy")
 
 /** Stateful dashboard: wires [DashboardViewModel] state and undo events to [DashboardContent]. */
 @Composable
@@ -79,9 +84,16 @@ fun DashboardScreen(
                     val result = snackbarHostState.showSnackbar(
                         message = resources.getString(R.string.item_deleted, event.itemName),
                         actionLabel = resources.getString(R.string.action_undo),
+                        duration = SnackbarDuration.Long,
                     )
-                    if (result == SnackbarResult.ActionPerformed) viewModel.undoDelete()
+                    when (result) {
+                        SnackbarResult.ActionPerformed -> viewModel.undoDelete()
+                        SnackbarResult.Dismissed -> viewModel.onUndoExpired()
+                    }
                 }
+
+                DashboardEvent.ShowError ->
+                    snackbarHostState.showSnackbar(resources.getString(R.string.action_failed))
             }
         }
     }
@@ -93,6 +105,7 @@ fun DashboardScreen(
         onStorageFilterChange = viewModel::onStorageFilterChange,
         onStatusFilterChange = viewModel::onStatusFilterChange,
         onClearFilters = viewModel::clearFilters,
+        onRetry = viewModel::retry,
         onDeleteItem = viewModel::deleteItem,
         onItemClick = onItemClick,
     )
@@ -108,6 +121,7 @@ fun DashboardContent(
     onStorageFilterChange: (StorageLocation?) -> Unit,
     onStatusFilterChange: (ExpiryStatus?) -> Unit,
     onClearFilters: () -> Unit,
+    onRetry: () -> Unit,
     onDeleteItem: (Long) -> Unit,
     onItemClick: (Long) -> Unit,
     modifier: Modifier = Modifier,
@@ -128,6 +142,8 @@ fun DashboardContent(
                     icon = R.drawable.ic_warning,
                     title = stringResource(R.string.load_error_title),
                     message = stringResource(R.string.load_error_message),
+                    actionLabel = stringResource(R.string.action_retry),
+                    onAction = onRetry,
                 )
             }
 
@@ -156,9 +172,16 @@ private fun DashboardList(
     onDeleteItem: (Long) -> Unit,
     onItemClick: (Long) -> Unit,
 ) {
+    val layoutDirection = LocalLayoutDirection.current
     LazyColumn(
-        modifier = Modifier.fillMaxSize().padding(contentPadding),
-        contentPadding = PaddingValues(horizontal = Dimens.screenPadding, vertical = Dimens.sm),
+        modifier = Modifier.fillMaxSize(),
+        // Merge Scaffold insets into the list padding so content scrolls edge-to-edge behind the bars.
+        contentPadding = PaddingValues(
+            start = contentPadding.calculateStartPadding(layoutDirection) + Dimens.screenPadding,
+            top = contentPadding.calculateTopPadding() + Dimens.sm,
+            end = contentPadding.calculateEndPadding(layoutDirection) + Dimens.screenPadding,
+            bottom = contentPadding.calculateBottomPadding() + Dimens.sm,
+        ),
         verticalArrangement = Arrangement.spacedBy(Dimens.sm),
     ) {
         item(key = "summary") { SummaryGrid(state.summary) }
@@ -290,9 +313,13 @@ private fun SwipeToDeleteRow(
     modifier: Modifier = Modifier,
 ) {
     val dismissState = rememberSwipeToDismissBoxState()
+    val deleteLabel = stringResource(R.string.cd_delete_item)
     SwipeToDismissBox(
         state = dismissState,
-        modifier = modifier,
+        // Swipe is not accessible to TalkBack/switch users: expose delete as a custom action.
+        modifier = modifier.semantics {
+            customActions = listOf(CustomAccessibilityAction(label = deleteLabel) { onDelete(); true })
+        },
         enableDismissFromStartToEnd = false,
         onDismiss = { onDelete() },
         backgroundContent = {
@@ -305,7 +332,7 @@ private fun SwipeToDeleteRow(
             ) {
                 Icon(
                     painter = painterResource(R.drawable.ic_delete),
-                    contentDescription = stringResource(R.string.cd_delete_item),
+                    contentDescription = null,
                     tint = MaterialTheme.colorScheme.onErrorContainer,
                 )
             }
@@ -313,8 +340,8 @@ private fun SwipeToDeleteRow(
     ) {
         FoodItemRow(
             name = item.name,
-            quantityText = "${formatQuantity(item.quantity)} ${stringResource(item.unit.labelRes())}",
-            expiryText = item.expiryDate.format(expiryFormatter),
+            quantityText = quantityText(item.quantity, item.unit),
+            expiryText = formatDate(item.expiryDate),
             storage = item.storage,
             status = item.status,
             daysLeft = item.daysLeft,
@@ -322,10 +349,6 @@ private fun SwipeToDeleteRow(
         )
     }
 }
-
-/** 1.0 -> "1", 0.5 -> "0.5". */
-private fun formatQuantity(quantity: Double): String =
-    if (quantity % 1.0 == 0.0) quantity.toLong().toString() else quantity.toString()
 
 private val previewItems = listOf(
     FoodItemUi(1, "Sữa tươi", 1.0, FoodUnit.BOTTLE, LocalDate.of(2026, 12, 7), StorageLocation.FRIDGE, ExpiryStatus.TODAY, 0),
@@ -349,6 +372,7 @@ private fun DashboardContentPreview() {
             onStorageFilterChange = {},
             onStatusFilterChange = {},
             onClearFilters = {},
+            onRetry = {},
             onDeleteItem = {},
             onItemClick = {},
         )
@@ -366,6 +390,7 @@ private fun DashboardEmptyPreview() {
             onStorageFilterChange = {},
             onStatusFilterChange = {},
             onClearFilters = {},
+            onRetry = {},
             onDeleteItem = {},
             onItemClick = {},
         )

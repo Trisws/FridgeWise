@@ -57,6 +57,9 @@
     <string name="action_clear_filters">Xoá bộ lọc</string>
     <string name="load_error_title">Không tải được dữ liệu</string>
     <string name="load_error_message">Vui lòng thử lại.</string>
+    <string name="action_retry">Thử lại</string>
+    <string name="action_failed">Không thực hiện được, vui lòng thử lại</string>
+    <string name="quantity_with_unit">%1$s %2$s</string>
 
     <!-- Dialog -->
     <string name="delete_confirm_title">Xoá \"%1$s\"?</string>
