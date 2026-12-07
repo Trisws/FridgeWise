@@ -14,6 +14,7 @@ import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Test
 import org.junit.runner.RunWith
+import java.util.concurrent.TimeUnit
 
 @RunWith(AndroidJUnit4::class)
 class WorkManagerReminderSchedulerTest {
@@ -43,6 +44,7 @@ class WorkManagerReminderSchedulerTest {
         val infos = infos()
         assertEquals(1, infos.size)
         assertEquals(WorkInfo.State.ENQUEUED, infos.single().state)
+        assertEquals(TimeUnit.HOURS.toMillis(24), infos.single().periodicityInfo?.repeatIntervalMillis)
     }
 
     @Test
@@ -56,6 +58,8 @@ class WorkManagerReminderSchedulerTest {
         assertEquals(1, infos.size)
         assertEquals(firstId, infos.single().id)
         assertEquals(WorkInfo.State.ENQUEUED, infos.single().state)
+        // KEEP must not touch the existing work; UPDATE would keep the id but bump the generation.
+        assertEquals(0, infos.single().generation)
     }
 
     @Test

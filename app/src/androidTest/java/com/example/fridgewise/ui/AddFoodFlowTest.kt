@@ -9,13 +9,14 @@ import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
-import androidx.compose.ui.test.performScrollTo
-import androidx.compose.ui.test.performTextInput
-import androidx.compose.ui.test.performTextReplacement
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.semantics.getOrNull
 import androidx.compose.ui.test.SemanticsMatcher
+import androidx.compose.ui.test.performScrollTo
+import androidx.compose.ui.test.performTextInput
+import androidx.compose.ui.test.performTextReplacement
 import androidx.compose.ui.test.waitUntilAtLeastOneExists
 import androidx.test.core.app.ActivityScenario
 import androidx.test.core.app.ApplicationProvider
@@ -64,19 +65,23 @@ class AddFoodFlowTest {
 
     @After
     fun tearDown() {
-        scenario?.close()
-        clearItems()
-        container.settingsRepository.notificationPermissionAsked = previousPermissionAsked
+        try {
+            scenario?.close()
+        } finally {
+            try {
+                clearItems()
+            } finally {
+                container.settingsRepository.notificationPermissionAsked = previousPermissionAsked
+            }
+        }
     }
 
-    /**
-     * A clickable day cell of the M3 date picker. Its merged text is a locale-specific full date such as
-     * "Today, Monday, December 7, 2026", so match the day number as a whole word instead of the exact text.
-     */
-    private fun dayCell(day: Int) = SemanticsMatcher("date picker day $day") { node ->
-        val word = Regex("(?<![0-9])$day(?![0-9])")
-        node.config.contains(SemanticsActions.OnClick) &&
-            node.config.getOrNull(SemanticsProperties.Text)?.any { word.containsMatchIn(it.text) } == true
+    private val dayCellMatcher = SemanticsMatcher("M3 date picker day cell") { node ->
+        node.config.getOrNull(SemanticsProperties.Role) == Role.Button &&
+            node.config.contains(SemanticsActions.OnClick) &&
+            // Day cells carry the full date (incl. the year) as text; other buttons (Save, OK, ...) do not.
+            node.config.getOrNull(SemanticsProperties.Text)?.any { it.text.contains(LocalDate.now().year.toString()) } == true &&
+            !node.config.contains(SemanticsProperties.ContentDescription)
     }
 
     private fun launch() {
@@ -108,7 +113,9 @@ class AddFoodFlowTest {
         compose.onNode(hasText(str(R.string.field_expiry_date))).performScrollTo().performClick()
         compose.waitUntilAtLeastOneExists(hasText(str(R.string.action_ok)), 5_000)
         // Today is always visible in the picker's initial month; expiry = purchase date (today) is valid -> status TODAY.
-        compose.onNode(dayCell(LocalDate.now().dayOfMonth)).performClick()
+        // Day cells are the Button nodes whose text holds the year and that have no contentDescription, in
+        // calendar order and without adjacent-month filler, so cell (dayOfMonth - 1) is today in any locale.
+        compose.onAllNodes(dayCellMatcher)[LocalDate.now().dayOfMonth - 1].performClick()
         compose.onNodeWithText(str(R.string.action_ok)).performClick()
 
         compose.onNodeWithText(str(R.string.action_save)).performScrollTo().performClick()

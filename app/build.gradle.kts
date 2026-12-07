@@ -39,10 +39,11 @@ ksp {
 }
 
 dependencies {
-    // The androidTest classpath resolves kotlinx-coroutines 1.11.0 but the app APK shipped 1.9.0 (transitive), and the
-    // test APK drops classes already in the app APK -> NoSuchMethodError (runBlockingK) on device. Align the debug build.
+    // kotlinx-coroutines-core came in transitively as 1.9.0, while the tests use 1.11.0 (catalog). The androidTest APK
+    // drops classes already in the app APK -> NoSuchMethodError (runBlockingK) on device. Align every variant so the
+    // release APK ships the same version the tests ran against.
     constraints {
-        debugImplementation("org.jetbrains.kotlinx:kotlinx-coroutines-core:${libs.versions.coroutines.get()}")
+        implementation("org.jetbrains.kotlinx:kotlinx-coroutines-core:${libs.versions.coroutines.get()}")
     }
 
     implementation(platform(libs.androidx.compose.bom))

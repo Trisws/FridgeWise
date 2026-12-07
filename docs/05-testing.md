@@ -11,7 +11,7 @@
 | Instrumented | `app/src/androidTest` | `./gradlew connectedDebugAndroidTest` (emulator/device, local only) | Room DAO on an in-memory DB, WorkManager scheduling + worker (`work-testing`), SharedPreferences persistence, Compose UI flow |
 | Manual QA | §4 below | Human on emulator/device | Things automation cannot see well: system permission dialog, notification look, tapping a notification, dark theme, TalkBack |
 
-Rules: never delete or skip a failing test; fix the cause (AGENTS.md). Time comes from an injectable `Clock`, so date tests are deterministic.
+Rules: never delete or skip a failing test; fix the cause (AGENTS.md). Time comes from an injectable `Clock`, so unit and worker date tests are deterministic. Exception: `AddFoodFlowTest` drives the real app, which uses the system clock, so it picks dates relative to the device's today.
 
 CI (`.github/workflows/android-ci.yml`) runs `lint test assembleDebug` only. Instrumented tests need an emulator, so they run locally before a release. That trade-off is noted in the retrospective.
 
@@ -39,24 +39,25 @@ CI (`.github/workflows/android-ci.yml`) runs `lint test assembleDebug` only. Ins
 |---|---|---|
 | `FoodItemDaoTest` (in-memory Room) | 10 | 1.2 (order by expiry, then name), 1.6 (restore keeps id), 2.5, 3.3, 3.5 (`observeById` → null after delete), `LocalDate` converter round-trip |
 | `SharedPreferencesSettingsRepositoryTest` | 4 | 4.4 (setting persists across instances), 4.5 (permission-asked flag persists) |
-| `WorkManagerReminderSchedulerTest` (`work-testing`) | 5 | 4.1 (one unique periodic work, KEEP keeps the same id), 4.4 (disable cancels, re-enable enqueues again) |
-| `ExpiryReminderWorkerTest` (`TestListenableWorkerBuilder`) | 4 | 4.2 (one notification with only TODAY/SOON items), 4.3 (none when nothing due), retry → failure |
+| `WorkManagerReminderSchedulerTest` (`work-testing`) | 5 | 4.1 (one unique periodic work, 24 h period; enabling twice keeps the same id and generation 0, i.e. KEEP – not REPLACE or UPDATE), 4.4 (disable cancels, re-enable enqueues again) |
+| `ExpiryReminderWorkerTest` (`TestListenableWorkerBuilder`, production `FridgeWiseWorkerFactory`) | 5 | 4.2 (one notification with only TODAY/SOON items), 4.3 (none when nothing due), retry → failure |
 | `AddFoodFlowTest` (Compose UI, real `MainActivity`) | 2 | 1.1, 1.3, 2.1, **2.5**, 1.7: empty dashboard → add → tap the expiry field (opens the picker: US-2 blocker regression) → save → row and counters update; seeded items give the right counter per status |
-| **Total** | **25** | |
+| **Total** | **26** | |
 
 Notes:
 - `AddFoodFlowTest` uses the real app database through `AppContainer` and clears it before and after each test. It sets `notificationPermissionAsked = true` so the first-run permission dialog does not cover the UI. The permission dialog itself is checked by hand (Q23).
-- The picker day cell is found by its day number in an en-US emulator. In a Vietnamese locale the text differs, so the test assumes the emulator's default locale.
-- `app/build.gradle.kts` now has a debug-only `constraints { }` block that aligns `kotlinx-coroutines-core` with the catalog version. Without it, the app APK shipped 1.9.0 (transitive) while the test APK expected 1.11.0, and every `runBlocking`/Compose test crashed with `NoSuchMethodError`. No new artifact was added.
+- The picker day cell is selected in a way that does not depend on the device locale (a naive day-number match breaks in vi-VN on days where day = month, e.g. 12 Dec, because every cell contains "tháng 12").
+- ⚠️ `AddFoodFlowTest` and `SharedPreferencesSettingsRepositoryTest` **erase the app's data and settings** on the device they run on. Run the instrumented tests **before** manual QA, not during it.
+- `app/build.gradle.kts` now has a `constraints { }` block (all variants) that aligns `kotlinx-coroutines-core` with the catalog version, so the release APK ships the version the tests ran against. Without it, the app APK shipped 1.9.0 (transitive) while the test APK expected 1.11.0, and every `runBlocking`/Compose test crashed with `NoSuchMethodError`. No new artifact was added.
 
 ## 3. Results
 
-Run by the lead on 2026-12-07, emulator `Medium_Phone_API_37.0` (Android 17, API 37), commit on branch `test/phase-7-testing`:
+Run by the lead on 2026-12-07 (after the review fixes), emulator `Medium_Phone_API_37.0` (Android 17, API 37), commit on branch `test/phase-7-testing`:
 
 | Command | Result |
 |---|---|
 | `./gradlew lint test assembleDebug` | BUILD SUCCESSFUL – **120 unit tests, 0 failures** |
-| `./gradlew connectedDebugAndroidTest` | BUILD SUCCESSFUL – **25 instrumented tests, 0 failures, 0 skipped** |
+| `./gradlew connectedDebugAndroidTest` | BUILD SUCCESSFUL – **26 instrumented tests, 0 failures, 0 skipped** |
 
 Production bugs found by the automated tests: **none**. Bugs found during manual QA (§4) are filed as GitHub issues with the `bug` label.
 
@@ -66,7 +67,7 @@ Not covered by automation (manual QA only): the system permission dialog, notifi
 
 Run on the emulator or a phone with the debug APK (`./gradlew installDebug`). Fill **Result** with ✅ Pass / ❌ Fail and add notes. A ❌ becomes a GitHub issue labelled `bug`.
 
-Setup: fresh install (or *Settings → Apps → FridgeWise → Clear storage*), Android 13+ device for the permission rows.
+Setup: fresh install (or *Settings → Apps → FridgeWise → Clear storage*), Android 13+ device for the permission rows. Run the instrumented tests first – they wipe the app's data.
 
 ### US-1 Inventory dashboard
 
@@ -112,11 +113,12 @@ Setup: fresh install (or *Settings → Apps → FridgeWise → Clear storage*), 
 | Q23 | 4.5 | Fresh install on Android 13+, open the app | System notification permission dialog appears once | | |
 | Q24 | 4.5 | Deny it, open Settings (gear icon) | *Nhắc hạn sử dụng* is off with an explanation and "Mở cài đặt" | | |
 | Q25 | 4.5 | Grant it via "Mở cài đặt", come back | Warning disappears; the toggle can be turned on | | |
+| Q25b | 4.5 | After a denial, turn *Nhắc hạn sử dụng* on in Settings, deny again | System dialog appears again; after denying, the toggle stays off and the warning + "Mở cài đặt" are shown | | |
 | Q26 | 4.4 | Toggle off, kill the app, reopen Settings | Still off (persists) | | |
 | Q27 | 4.1 | With reminders on: `adb shell dumpsys jobscheduler \| findstr fridgewise` | One job for the app (no duplicates after reopening) | | |
-| Q28 | 4.2 | Have ≥ 6 items TODAY/SOON; trigger the worker (reinstall/toggle on, or wait) | One notification "N món sắp hết hạn", max 5 lines + "+N món khác" | | |
-| Q29 | 4.3 | Only FRESH/EXPIRED items; trigger the worker | No notification | | |
-| Q30 | 4.6 | Tap the notification (app in background and app killed) | App opens on the dashboard; form input in progress is not lost when in background | | |
+| Q28 | 4.2 | Have ≥ 6 items TODAY/SOON; in Settings toggle *Nhắc hạn sử dụng* off then on (re-enqueue runs the work right away) | One notification "N món sắp hết hạn", max 5 lines + "+N món khác" | | |
+| Q29 | 4.3 | Only FRESH/EXPIRED items; toggle the reminder off then on | No notification | | |
+| Q30 | 4.6 | Tap the notification (app in background and app killed) | App killed → opens on the dashboard. App in background → resumes the screen you were on, form input kept | | |
 
 ### Cross-cutting (NFR)
 

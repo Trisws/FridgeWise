@@ -12,6 +12,7 @@ import com.example.fridgewise.data.model.FoodItem
 import com.example.fridgewise.data.model.FoodUnit
 import com.example.fridgewise.data.model.StorageLocation
 import com.example.fridgewise.data.repository.FoodRepository
+import com.example.fridgewise.di.FridgeWiseApplication
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.runBlocking
@@ -137,5 +138,16 @@ class ExpiryReminderWorkerTest {
         assertEquals(ListenableWorker.Result.retry(), run(repo, notifier, attempt = 0))
         assertEquals(ListenableWorker.Result.failure(), run(repo, notifier, attempt = 1))
         assertTrue(notifier.received.isEmpty())
+    }
+
+    @Test
+    fun productionWorkerFactory_buildsExpiryReminderWorker() {
+        val container = (context as FridgeWiseApplication).container
+
+        val worker = TestListenableWorkerBuilder<ExpiryReminderWorker>(context)
+            .setWorkerFactory(FridgeWiseWorkerFactory(container))
+            .build()
+
+        assertEquals(ExpiryReminderWorker::class.java, worker.javaClass)
     }
 }
