@@ -86,4 +86,20 @@
     <string name="error_expiry_before_purchase">Hạn dùng phải sau hoặc bằng ngày mua</string>
     <string name="error_price_invalid">Giá không hợp lệ</string>
     <string name="save_failed">Không lưu được, vui lòng thử lại</string>
+
+    <!-- Food detail / edit -->
+    <string name="detail_title">Chi tiết</string>
+    <string name="form_title_edit">Sửa thực phẩm</string>
+    <string name="cd_edit">Sửa</string>
+    <string name="cd_delete">Xoá</string>
+    <string name="detail_quantity">Số lượng</string>
+    <string name="detail_purchase_date">Ngày mua</string>
+    <string name="detail_expiry_date">Hạn sử dụng</string>
+    <string name="detail_days_left">Còn lại</string>
+    <string name="detail_storage">Nơi bảo quản</string>
+    <string name="detail_price">Giá</string>
+    <string name="detail_no_price">Không có</string>
+    <string name="price_vnd">%1$s ₫</string>
+    <string name="detail_not_found">Không tìm thấy thực phẩm này.</string>
+    <string name="action_back_to_list">Về danh sách</string>
 </resources>

@@ -20,6 +20,7 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Button
+import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.DatePicker
 import androidx.compose.material3.DatePickerDialog
 import androidx.compose.material3.DropdownMenuItem
@@ -47,6 +48,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.platform.LocalResources
@@ -67,6 +69,7 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import com.example.fridgewise.R
 import com.example.fridgewise.data.model.FoodUnit
 import com.example.fridgewise.data.model.StorageLocation
+import com.example.fridgewise.ui.components.EmptyState
 import com.example.fridgewise.ui.components.formatDate
 import com.example.fridgewise.ui.components.iconRes
 import com.example.fridgewise.ui.components.labelRes
@@ -81,7 +84,7 @@ import java.time.Instant
 import java.time.LocalDate
 import java.time.ZoneOffset
 
-/** Stateful add-food screen: wires [FoodFormViewModel] state and events to [FoodFormContent]. */
+/** Stateful add/edit-food screen: wires [FoodFormViewModel] state and events to [FoodFormContent]. */
 @Composable
 fun FoodFormScreen(
     onBack: () -> Unit,
@@ -140,7 +143,9 @@ fun FoodFormContent(
         modifier = modifier.fillMaxSize(),
         topBar = {
             TopAppBar(
-                title = { Text(stringResource(R.string.form_title_add)) },
+                title = {
+                    Text(stringResource(if (state.isEditing) R.string.form_title_edit else R.string.form_title_add))
+                },
                 navigationIcon = {
                     IconButton(onClick = onBack) {
                         Icon(
@@ -153,6 +158,25 @@ fun FoodFormContent(
         },
         snackbarHost = { SnackbarHost(snackbarHostState) },
     ) { innerPadding ->
+        if (state.isLoading || state.notFound || state.loadError) {
+            Box(
+                modifier = Modifier.fillMaxSize().padding(innerPadding),
+                contentAlignment = Alignment.Center,
+            ) {
+                if (state.isLoading) {
+                    CircularProgressIndicator()
+                } else {
+                    EmptyState(
+                        icon = R.drawable.ic_warning,
+                        title = stringResource(if (state.loadError) R.string.load_error_title else R.string.detail_not_found),
+                        message = if (state.loadError) stringResource(R.string.load_error_message) else "",
+                        actionLabel = stringResource(R.string.action_back_to_list),
+                        onAction = onBack,
+                    )
+                }
+            }
+            return@Scaffold
+        }
         Column(
             modifier = Modifier
                 .fillMaxSize()

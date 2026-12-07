@@ -27,6 +27,9 @@ class FakeFoodRepository(initial: List<FoodItem> = emptyList()) : FoodRepository
         return id
     }
 
+    /** Test helper: synchronously adds an item (keeps its id if non-zero). */
+    fun seedItem(item: FoodItem): Long = seed(item)
+
     private fun sorted(list: List<FoodItem>) =
         list.sortedWith(compareBy<FoodItem>({ it.expiryDate }, { it.name }))
 
@@ -53,11 +56,33 @@ class FakeFoodRepository(initial: List<FoodItem> = emptyList()) : FoodRepository
         emitAll(items)
     }
 
-    override fun observeById(id: Long): Flow<FoodItem?> = items.map { list -> list.firstOrNull { it.id == id } }
+    /** When true, observeById() collection throws. */
+    var failObserveById = false
+
+    override fun observeById(id: Long): Flow<FoodItem?> = flow {
+        if (failObserveById) throw IllegalStateException("observeById failed")
+        emitAll(items.map { list -> list.firstOrNull { it.id == id } })
+    }
 
     override suspend fun getAll(): List<FoodItem> = items.value
 
-    override suspend fun getById(id: Long): FoodItem? = items.value.firstOrNull { it.id == id }
+    /** When true, getById() throws. */
+    var failGetById = false
+
+    /** When set, getById() suspends until completed. */
+    var getByIdGate: kotlinx.coroutines.CompletableDeferred<Unit>? = null
+
+    /** When set, delete() suspends until completed. */
+    var deleteGate: kotlinx.coroutines.CompletableDeferred<Unit>? = null
+
+    /** Number of delete() calls that reached the repository. */
+    var deleteCalls = 0
+
+    override suspend fun getById(id: Long): FoodItem? {
+        getByIdGate?.await()
+        if (failGetById) throw IllegalStateException("getById failed")
+        return items.value.firstOrNull { it.id == id }
+    }
 
     override suspend fun add(item: FoodItem): Long {
         addGate?.await()
@@ -70,6 +95,8 @@ class FakeFoodRepository(initial: List<FoodItem> = emptyList()) : FoodRepository
     }
 
     override suspend fun delete(id: Long) {
+        deleteCalls++
+        deleteGate?.await()
         if (failDelete) throw IllegalStateException("delete failed")
         items.value = items.value.filterNot { it.id == id }
     }
