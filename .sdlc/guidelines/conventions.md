@@ -1,33 +1,16 @@
 # Coding Conventions
 
+See the root `AGENTS.md` for the locked stack, package layout, commands and rules. Summary:
+
 ## Tech Stack
 
-- **Frontend:** Angular 18+
-- **Backend:** Node/TypeScript + C# Azure Functions
-- **CI/CD:** GitHub Actions + Azure Pipelines
+- **App:** Android, Kotlin, Jetpack Compose (Material 3)
+- **Architecture:** MVVM (ViewModel + StateFlow), Repository, Room, Navigation Compose
+- **Async:** Coroutines + Flow
+- **DI:** manual via `AppContainer` (no Hilt)
+- **Build/CI:** Gradle (Kotlin DSL, version catalog), GitHub Actions
 
 ## File Conventions
 
-### TypeScript
-
-- Strict mode everywhere (`"strict": true` in tsconfig).
-
-### Angular
-
-- Standalone components only (no NgModules for component declarations).
-- Signals for state management.
-
-### Node.js
-
-- Follow the **controllers -> services -> repositories** pattern.
-- Controllers handle HTTP concerns, services contain business logic, repositories manage data access.
-
-### C# Azure Functions
-
-- Keep Azure Functions thin -- minimal logic in the function body.
-- Use dependency injection via constructor injection for all services.
-
-### Pipelines
-
-- Build reusable templates; avoid inline duplication across pipelines.
-- Use environment-specific variables for configuration that differs between stages.
+- Package root `com.example.taskmate`: `data/` (entity, dao, db, repository), `ui/` (screens, components, viewmodels, theme), `di/`.
+- No XML layouts; no new libraries without asking.
