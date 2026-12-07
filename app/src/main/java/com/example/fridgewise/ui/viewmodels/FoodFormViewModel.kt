@@ -39,6 +39,7 @@ data class FoodFormUiState(
     val isEditing: Boolean = false,
     val isLoading: Boolean = false,
     val notFound: Boolean = false,
+    val loadError: Boolean = false,
 )
 
 sealed interface FoodFormEvent {
@@ -91,7 +92,7 @@ class FoodFormViewModel(
             } catch (e: CancellationException) {
                 throw e
             } catch (e: Exception) {
-                _uiState.update { it.copy(isLoading = false, notFound = true) }
+                _uiState.update { it.copy(isLoading = false, loadError = true) }
             }
         }
     }
@@ -126,7 +127,7 @@ class FoodFormViewModel(
 
     fun save() {
         val current = _uiState.value
-        if (current.isSaving || current.isLoading || current.notFound) return
+        if (current.isSaving || current.isLoading || current.notFound || current.loadError) return
         val input = current.toInput()
         val errors = FoodFormValidator.validate(input)
         if (!errors.isValid) {

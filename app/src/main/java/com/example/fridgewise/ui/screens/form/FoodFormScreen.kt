@@ -158,7 +158,7 @@ fun FoodFormContent(
         },
         snackbarHost = { SnackbarHost(snackbarHostState) },
     ) { innerPadding ->
-        if (state.isLoading || state.notFound) {
+        if (state.isLoading || state.notFound || state.loadError) {
             Box(
                 modifier = Modifier.fillMaxSize().padding(innerPadding),
                 contentAlignment = Alignment.Center,
@@ -168,8 +168,8 @@ fun FoodFormContent(
                 } else {
                     EmptyState(
                         icon = R.drawable.ic_warning,
-                        title = stringResource(R.string.detail_not_found),
-                        message = "",
+                        title = stringResource(if (state.loadError) R.string.load_error_title else R.string.detail_not_found),
+                        message = if (state.loadError) stringResource(R.string.load_error_message) else "",
                         actionLabel = stringResource(R.string.action_back_to_list),
                         onAction = onBack,
                     )

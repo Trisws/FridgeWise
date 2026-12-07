@@ -23,10 +23,14 @@ fun formatDate(date: LocalDate): String = date.format(dateFormatter)
 /** 1.0 -> "1", 0.5 -> "0,5" (Vietnamese decimal separator). */
 fun formatQuantity(quantity: Double): String = synchronized(quantityFormat) { quantityFormat.format(quantity) }
 
-/** 32000 -> "32.000 ₫" (vi-VN grouping). */
-fun formatPrice(priceVnd: Long): String = synchronized(priceFormat) { priceFormat.format(priceVnd) } + " ₫"
+/** 32000 -> "32.000" (vi-VN grouping, no currency). */
+fun formatPrice(priceVnd: Long): String = synchronized(priceFormat) { priceFormat.format(priceVnd) }
 
 /** Quantity plus unit label, e.g. "1 chai", "0,5 kg". */
 @Composable
 fun quantityText(quantity: Double, unit: FoodUnit): String =
     stringResource(R.string.quantity_with_unit, formatQuantity(quantity), stringResource(unit.labelRes()))
+
+/** Price with currency, e.g. "32.000 ₫". */
+@Composable
+fun priceText(price: Long): String = stringResource(R.string.price_vnd, formatPrice(price))

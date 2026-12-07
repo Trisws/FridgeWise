@@ -98,7 +98,8 @@
     <string name="detail_days_left">Còn lại</string>
     <string name="detail_storage">Nơi bảo quản</string>
     <string name="detail_price">Giá</string>
-    <string name="detail_no_value">—</string>
+    <string name="detail_no_price">Không có</string>
+    <string name="price_vnd">%1$s ₫</string>
     <string name="detail_not_found">Không tìm thấy thực phẩm này.</string>
     <string name="action_back_to_list">Về danh sách</string>
 </resources>

@@ -2,6 +2,10 @@ package com.example.fridgewise.ui.screens
 
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.compose.LocalLifecycleOwner
+import androidx.lifecycle.compose.dropUnlessResumed
+import androidx.navigation.NavBackStackEntry
 import androidx.navigation.NavType
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
@@ -23,17 +27,23 @@ private object Routes {
 @Composable
 fun FridgeWiseNavHost(modifier: Modifier = Modifier) {
     val navController = rememberNavController()
+    // Event-driven pops only apply while the emitting destination is still the resumed one.
+    fun NavBackStackEntry.popIfResumed() {
+        if (lifecycle.currentState.isAtLeast(Lifecycle.State.RESUMED)) navController.popBackStack()
+    }
     NavHost(navController = navController, startDestination = Routes.DASHBOARD, modifier = modifier) {
         composable(Routes.DASHBOARD) {
             DashboardScreen(
-                onItemClick = { id -> navController.navigate(Routes.detail(id)) { launchSingleTop = true } },
-                onAddClick = { navController.navigate(Routes.FOOD_NEW) { launchSingleTop = true } },
+                onItemClick = dropUnlessResumed1 { id -> navController.navigate(Routes.detail(id)) },
+                onAddClick = dropUnlessResumed {
+                    navController.navigate(Routes.FOOD_NEW) { launchSingleTop = true }
+                },
             )
         }
-        composable(Routes.FOOD_NEW) {
+        composable(Routes.FOOD_NEW) { entry ->
             FoodFormScreen(
-                onBack = { navController.popBackStack() },
-                onSaved = { navController.popBackStack() },
+                onBack = dropUnlessResumed { navController.popBackStack() },
+                onSaved = { entry.popIfResumed() },
             )
         }
         composable(
@@ -42,19 +52,26 @@ fun FridgeWiseNavHost(modifier: Modifier = Modifier) {
         ) { entry ->
             val id = requireNotNull(entry.arguments).getLong("id")
             FoodDetailScreen(
-                onBack = { navController.popBackStack() },
-                onEdit = { navController.navigate(Routes.edit(id)) { launchSingleTop = true } },
-                onDeleted = { navController.popBackStack() },
+                onBack = dropUnlessResumed { navController.popBackStack() },
+                onEdit = dropUnlessResumed { navController.navigate(Routes.edit(id)) },
+                onDeleted = { entry.popIfResumed() },
             )
         }
         composable(
             route = Routes.FOOD_EDIT,
             arguments = listOf(navArgument("id") { type = NavType.LongType }),
-        ) {
+        ) { entry ->
             FoodFormScreen(
-                onBack = { navController.popBackStack() },
-                onSaved = { navController.popBackStack() },
+                onBack = dropUnlessResumed { navController.popBackStack() },
+                onSaved = { entry.popIfResumed() },
             )
         }
     }
+}
+
+/** Single-argument variant of [dropUnlessResumed]. */
+@Composable
+private fun <T> dropUnlessResumed1(block: (T) -> Unit): (T) -> Unit {
+    val owner = LocalLifecycleOwner.current
+    return { value -> if (owner.lifecycle.currentState.isAtLeast(Lifecycle.State.RESUMED)) block(value) }
 }

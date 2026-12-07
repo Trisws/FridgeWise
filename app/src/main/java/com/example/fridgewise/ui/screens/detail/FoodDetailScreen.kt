@@ -33,6 +33,7 @@ import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.tooling.preview.PreviewLightDark
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -47,7 +48,7 @@ import com.example.fridgewise.ui.components.ConfirmDialog
 import com.example.fridgewise.ui.components.ExpiryBadge
 import com.example.fridgewise.ui.components.expiryLabel
 import com.example.fridgewise.ui.components.formatDate
-import com.example.fridgewise.ui.components.formatPrice
+import com.example.fridgewise.ui.components.priceText
 import com.example.fridgewise.ui.components.labelRes
 import com.example.fridgewise.ui.components.quantityText
 import com.example.fridgewise.ui.theme.Dimens
@@ -205,7 +206,11 @@ fun FoodDetailContent(
 @Composable
 private fun DetailBody(state: FoodDetailUiState.Content) {
     val item = state.item
-    Text(text = item.name, style = MaterialTheme.typography.headlineSmall)
+    Text(
+        text = item.name,
+        style = MaterialTheme.typography.headlineSmall,
+        modifier = Modifier.semantics { heading() },
+    )
     ExpiryBadge(status = state.status, daysLeft = state.daysLeft)
 
     DetailRow(stringResource(R.string.detail_quantity), quantityText(item.quantity, item.unit))
@@ -215,7 +220,7 @@ private fun DetailBody(state: FoodDetailUiState.Content) {
     DetailRow(stringResource(R.string.detail_storage), stringResource(item.storage.labelRes()))
     DetailRow(
         stringResource(R.string.detail_price),
-        item.priceVnd?.let { formatPrice(it) } ?: stringResource(R.string.detail_no_value),
+        item.priceVnd?.let { priceText(it) } ?: stringResource(R.string.detail_no_price),
     )
 }
 
