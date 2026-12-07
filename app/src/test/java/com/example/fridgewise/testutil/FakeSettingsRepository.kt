@@ -8,6 +8,8 @@ import kotlinx.coroutines.flow.StateFlow
 class FakeSettingsRepository(initial: Boolean = true) : SettingsRepository {
     private val state = MutableStateFlow(initial)
     override val remindersEnabled: StateFlow<Boolean> = state
+    override var notificationPermissionAsked: Boolean = false
+
     override fun setRemindersEnabled(enabled: Boolean) {
         state.value = enabled
     }

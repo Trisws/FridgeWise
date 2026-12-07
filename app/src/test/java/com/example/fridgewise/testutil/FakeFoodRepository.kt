@@ -64,7 +64,13 @@ class FakeFoodRepository(initial: List<FoodItem> = emptyList()) : FoodRepository
         emitAll(items.map { list -> list.firstOrNull { it.id == id } })
     }
 
-    override suspend fun getAll(): List<FoodItem> = items.value
+    /** When set, getAll() throws this. */
+    var failGetAll: Throwable? = null
+
+    override suspend fun getAll(): List<FoodItem> {
+        failGetAll?.let { throw it }
+        return items.value
+    }
 
     /** When true, getById() throws. */
     var failGetById = false

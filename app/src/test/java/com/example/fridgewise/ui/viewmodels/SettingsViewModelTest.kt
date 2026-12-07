@@ -51,4 +51,42 @@ class SettingsViewModelTest {
         assertEquals(listOf(false, true), scheduler.syncCalls)
         assertTrue(vm.remindersEnabled.value)
     }
+
+    @Test
+    fun shouldRequestTrueOnFreshState() {
+        assertTrue(vm.shouldRequestNotificationPermission())
+        assertFalse(vm.notificationPermissionAsked)
+    }
+
+    @Test
+    fun shouldRequestFalseAfterRequested() {
+        vm.onNotificationPermissionRequested()
+        assertTrue(vm.notificationPermissionAsked)
+        assertFalse(vm.shouldRequestNotificationPermission())
+    }
+
+    @Test
+    fun shouldRequestFalseWhenRemindersOff() {
+        val m = SettingsViewModel(FakeSettingsRepository(false), FakeReminderScheduler())
+        assertFalse(m.shouldRequestNotificationPermission())
+    }
+
+    @Test
+    fun permissionDeniedDisablesRemindersAndSyncs() {
+        vm.onNotificationPermissionResult(false)
+        assertFalse(vm.remindersEnabled.value)
+        assertEquals(listOf(false), scheduler.syncCalls)
+        assertTrue(vm.notificationPermissionAsked)
+    }
+
+    @Test
+    fun permissionGrantedEnablesRemindersAndSyncs() {
+        val r = FakeSettingsRepository(false)
+        val sch = FakeReminderScheduler()
+        val m = SettingsViewModel(r, sch)
+        m.onNotificationPermissionResult(true)
+        assertTrue(m.remindersEnabled.value)
+        assertEquals(listOf(true), sch.syncCalls)
+        assertTrue(m.notificationPermissionAsked)
+    }
 }
