@@ -18,9 +18,14 @@ class SharedPreferencesSettingsRepository(context: Context) : SettingsRepository
         _remindersEnabled.value = enabled
     }
 
+    override var notificationPermissionAsked: Boolean
+        get() = prefs.getBoolean(KEY_NOTIFICATION_PERMISSION_ASKED, false)
+        set(value) = prefs.edit { putBoolean(KEY_NOTIFICATION_PERMISSION_ASKED, value) }
+
     private companion object {
         const val PREFS_NAME = "fridgewise_settings"
         const val KEY_REMINDERS_ENABLED = "reminders_enabled"
         const val DEFAULT_REMINDERS_ENABLED = true
+        const val KEY_NOTIFICATION_PERMISSION_ASKED = "notification_permission_asked"
     }
 }

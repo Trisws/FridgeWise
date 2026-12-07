@@ -55,6 +55,7 @@ import com.example.fridgewise.data.model.InventorySummary
 import com.example.fridgewise.data.model.StorageLocation
 import com.example.fridgewise.ui.components.EmptyState
 import com.example.fridgewise.ui.components.FoodItemRow
+import com.example.fridgewise.ui.components.NotificationPermissionOnFirstRun
 import com.example.fridgewise.ui.components.StorageFilterChips
 import com.example.fridgewise.ui.components.SummaryCard
 import com.example.fridgewise.ui.components.formatDate
@@ -79,6 +80,8 @@ fun DashboardScreen(
     val state by viewModel.uiState.collectAsStateWithLifecycle()
     val snackbarHostState = remember { SnackbarHostState() }
     val resources = LocalResources.current
+
+    NotificationPermissionOnFirstRun()
 
     LaunchedEffect(viewModel) {
         // collectLatest: a new delete replaces the previous snackbar, so "Hoàn tác" always targets the last item.

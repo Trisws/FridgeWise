@@ -16,9 +16,7 @@ class FridgeWiseWorkerFactory(private val container: AppContainer) : WorkerFacto
         ExpiryReminderWorker::class.java.name -> ExpiryReminderWorker(
             appContext = appContext,
             params = workerParameters,
-            repository = container.foodRepository,
-            clock = container.clock,
-            notifier = container.reminderNotifier,
+            job = ReminderJob(container.foodRepository, container.clock, container.reminderNotifier),
         )
 
         else -> null

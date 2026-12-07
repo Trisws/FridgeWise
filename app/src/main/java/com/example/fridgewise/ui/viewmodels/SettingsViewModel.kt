@@ -22,6 +22,25 @@ class SettingsViewModel(
         scheduler.sync(enabled)
     }
 
+    /** True once POST_NOTIFICATIONS has been requested (dashboard first run or settings toggle). */
+    val notificationPermissionAsked: Boolean
+        get() = settingsRepository.notificationPermissionAsked
+
+    /** First-run prompt is due when reminders are on and the permission was never requested. */
+    fun shouldRequestNotificationPermission(): Boolean =
+        remindersEnabled.value && !settingsRepository.notificationPermissionAsked
+
+    /** Called right before the system permission dialog is launched, so it is shown at most once per install. */
+    fun onNotificationPermissionRequested() {
+        settingsRepository.notificationPermissionAsked = true
+    }
+
+    /** Granted keeps/turns reminders on; denied turns them off (AC 4.5). */
+    fun onNotificationPermissionResult(granted: Boolean) {
+        settingsRepository.notificationPermissionAsked = true
+        setRemindersEnabled(granted)
+    }
+
     companion object {
         val Factory = viewModelFactory {
             initializer {

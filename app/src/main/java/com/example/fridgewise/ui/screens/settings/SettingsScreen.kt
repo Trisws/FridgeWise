@@ -1,10 +1,10 @@
 package com.example.fridgewise.ui.screens.settings
 
 import android.Manifest
+import android.content.ActivityNotFoundException
 import android.content.Context
 import android.content.Intent
-import android.content.pm.PackageManager
-import android.os.Build
+import android.net.Uri
 import android.provider.Settings
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
@@ -33,6 +33,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -42,16 +43,18 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.tooling.preview.PreviewLightDark
-import androidx.core.content.ContextCompat
 import androidx.lifecycle.compose.LifecycleResumeEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.example.fridgewise.R
+import com.example.fridgewise.data.model.ExpiryCalculator
+import com.example.fridgewise.ui.components.canPostNotifications
+import com.example.fridgewise.ui.components.needsNotificationRuntimePermission
 import com.example.fridgewise.ui.theme.Dimens
 import com.example.fridgewise.ui.theme.FridgeWiseTheme
 import com.example.fridgewise.ui.viewmodels.SettingsViewModel
 
-/** Stateful settings screen: reminder toggle plus the Android 13+ notification permission flow (AC 4.4, 4.5). */
+/** Stateful settings screen: reminder toggle plus the notification permission flow (AC 4.4, 4.5). */
 @Composable
 fun SettingsScreen(
     onBack: () -> Unit,
@@ -59,34 +62,49 @@ fun SettingsScreen(
 ) {
     val context = LocalContext.current
     val remindersEnabled by viewModel.remindersEnabled.collectAsStateWithLifecycle()
-    var hasPermission by remember { mutableStateOf(hasNotificationPermission(context)) }
+    var hasPermission by remember { mutableStateOf(canPostNotifications(context)) }
+    // A real denial happened in this session (dialog refused, or notifications blocked in system settings).
     var permissionDenied by rememberSaveable { mutableStateOf(false) }
+
+    // Only explain after an actual request was refused, never on a first visit before any request.
+    val showPermissionWarning = !hasPermission && (permissionDenied || viewModel.notificationPermissionAsked)
+    val warningVisible by rememberUpdatedState(showPermissionWarning)
 
     // The user may grant or revoke the permission in system settings while we are in the background.
     LifecycleResumeEffect(Unit) {
-        hasPermission = hasNotificationPermission(context)
+        val granted = canPostNotifications(context)
+        if (granted && warningVisible) {
+            // Returned from system settings after fixing a denial: honour the original intent to get reminders.
+            viewModel.setRemindersEnabled(true)
+            permissionDenied = false
+        }
+        hasPermission = granted
         onPauseOrDispose {}
     }
 
     val permissionLauncher = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
-        hasPermission = granted
+        hasPermission = canPostNotifications(context)
         permissionDenied = !granted
         // Denied: the toggle stays off and the explanation row is shown.
-        viewModel.setRemindersEnabled(granted)
+        viewModel.onNotificationPermissionResult(granted)
     }
 
     SettingsContent(
         remindersOn = remindersEnabled && hasPermission,
-        showPermissionWarning = !hasPermission && (remindersEnabled || permissionDenied),
+        showPermissionWarning = showPermissionWarning,
         onRemindersToggle = { enabled ->
             when {
                 !enabled -> viewModel.setRemindersEnabled(false)
                 hasPermission -> viewModel.setRemindersEnabled(true)
-                Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU ->
+                needsNotificationRuntimePermission(context) -> {
+                    viewModel.onNotificationPermissionRequested()
                     permissionLauncher.launch(Manifest.permission.POST_NOTIFICATIONS)
+                }
+                // Blocked in system settings (any API level): nothing to request, explain instead.
+                else -> permissionDenied = true
             }
         },
-        onOpenSystemSettings = { context.startActivity(notificationSettingsIntent(context)) },
+        onOpenSystemSettings = { openNotificationSettings(context) },
         onBack = onBack,
     )
 }
@@ -125,7 +143,9 @@ fun SettingsContent(
                 .verticalScroll(rememberScrollState()),
         ) {
             ListItem(
-                supportingContent = { Text(stringResource(R.string.settings_reminders_description)) },
+                supportingContent = {
+                    Text(stringResource(R.string.settings_reminders_description, ExpiryCalculator.SOON_THRESHOLD_DAYS))
+                },
                 // The whole row is the touch target; the Switch itself is decorative for accessibility.
                 trailingContent = { Switch(checked = remindersOn, onCheckedChange = null) },
                 modifier = Modifier
@@ -168,14 +188,18 @@ private fun PermissionWarning(onOpenSystemSettings: () -> Unit) {
     }
 }
 
-private fun hasNotificationPermission(context: Context): Boolean =
-    Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU ||
-        ContextCompat.checkSelfPermission(context, Manifest.permission.POST_NOTIFICATIONS) ==
-        PackageManager.PERMISSION_GRANTED
-
-private fun notificationSettingsIntent(context: Context): Intent =
-    Intent(Settings.ACTION_APP_NOTIFICATION_SETTINGS)
+/** App notification settings; falls back to the app details screen on devices without that page. */
+private fun openNotificationSettings(context: Context) {
+    val intent = Intent(Settings.ACTION_APP_NOTIFICATION_SETTINGS)
         .putExtra(Settings.EXTRA_APP_PACKAGE, context.packageName)
+    try {
+        context.startActivity(intent)
+    } catch (e: ActivityNotFoundException) {
+        context.startActivity(
+            Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.fromParts("package", context.packageName, null)),
+        )
+    }
+}
 
 @PreviewLightDark
 @Composable

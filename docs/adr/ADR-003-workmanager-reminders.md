@@ -17,3 +17,4 @@ Use `PeriodicWorkRequest` (24 h) with unique name `expiry-reminder` and `Existin
 ## Consequences
 - ➕ No duplicates, survives reboot, worker logic unit-testable with `TestListenableWorkerBuilder`.
 - ➖ Time of day is not exact (WorkManager decides within the window); acceptable for a daily summary.
+- ➖ No initial delay: the first run happens soon after install (or after re-enabling reminders), then every ~24 h.

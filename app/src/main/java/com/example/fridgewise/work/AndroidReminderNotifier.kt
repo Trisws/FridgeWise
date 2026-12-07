@@ -32,14 +32,17 @@ class AndroidReminderNotifier(context: Context) : ReminderNotifier {
         val title = resources.getString(R.string.reminder_title, content.total)
         val style = NotificationCompat.InboxStyle().setBigContentTitle(title)
         content.lines.forEach { style.addLine(lineText(it)) }
+        val collapsedParts = content.lines.map { it.name }.toMutableList()
         if (content.moreCount > 0) {
-            style.setSummaryText(resources.getString(R.string.reminder_more, content.moreCount))
+            val more = resources.getString(R.string.reminder_more, content.moreCount)
+            style.addLine(more)
+            collapsedParts += more
         }
 
         val notification = NotificationCompat.Builder(appContext, CHANNEL_ID)
-            .setSmallIcon(R.drawable.ic_fridge)
+            .setSmallIcon(R.drawable.ic_stat_reminder)
             .setContentTitle(title)
-            .setContentText(content.lines.joinToString(", ") { it.name })
+            .setContentText(collapsedParts.joinToString(resources.getString(R.string.reminder_names_separator)))
             .setStyle(style)
             .setPriority(NotificationCompat.PRIORITY_DEFAULT)
             .setContentIntent(dashboardIntent())
@@ -69,9 +72,15 @@ class AndroidReminderNotifier(context: Context) : ReminderNotifier {
         manager.createNotificationChannel(channel)
     }
 
+    /**
+     * Opens the app (AC 4.6). If the process was killed or the app is not running, MainActivity starts fresh on
+     * the dashboard. If it is in the background, the existing MainActivity is reused (SINGLE_TOP), so the user
+     * resumes the screen they were on and keeps their back stack.
+     */
     private fun dashboardIntent(): PendingIntent {
-        val intent = Intent(appContext, MainActivity::class.java)
-            .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP)
+        val intent = Intent(appContext, MainActivity::class.java).addFlags(
+            Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP or Intent.FLAG_ACTIVITY_SINGLE_TOP,
+        )
         return PendingIntent.getActivity(
             appContext,
             0,
