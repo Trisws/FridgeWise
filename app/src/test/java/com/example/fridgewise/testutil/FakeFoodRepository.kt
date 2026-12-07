@@ -4,6 +4,8 @@ import com.example.fridgewise.data.model.FoodItem
 import com.example.fridgewise.data.repository.FoodRepository
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.emitAll
+import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.flow.map
 
 /** In-memory [FoodRepository] mirroring the Room DAO ordering: expiryDate ASC, then name ASC. */
@@ -28,7 +30,22 @@ class FakeFoodRepository(initial: List<FoodItem> = emptyList()) : FoodRepository
     private fun sorted(list: List<FoodItem>) =
         list.sortedWith(compareBy<FoodItem>({ it.expiryDate }, { it.name }))
 
-    override fun observeAll(): Flow<List<FoodItem>> = items
+    /** When true, the next observeAll() collection throws once, then the flag resets. */
+    var failObserve = false
+
+    /** When true, delete() throws. */
+    var failDelete = false
+
+    /** When true, restore() throws. */
+    var failRestore = false
+
+    override fun observeAll(): Flow<List<FoodItem>> = flow {
+        if (failObserve) {
+            failObserve = false
+            throw IllegalStateException("observeAll failed")
+        }
+        emitAll(items)
+    }
 
     override fun observeById(id: Long): Flow<FoodItem?> = items.map { list -> list.firstOrNull { it.id == id } }
 
@@ -43,10 +60,12 @@ class FakeFoodRepository(initial: List<FoodItem> = emptyList()) : FoodRepository
     }
 
     override suspend fun delete(id: Long) {
+        if (failDelete) throw IllegalStateException("delete failed")
         items.value = items.value.filterNot { it.id == id }
     }
 
     override suspend fun restore(item: FoodItem) {
+        if (failRestore) throw IllegalStateException("restore failed")
         items.value = sorted(items.value.filterNot { it.id == item.id } + item)
         nextId = maxOf(nextId, item.id + 1)
     }

@@ -67,7 +67,7 @@ class DashboardViewModelTest {
 
     @Test
     fun `uiState starts loading and then shows content once subscribed`() = runTest {
-        val vm = DashboardViewModel(seededRepo(), clock)
+        val vm = DashboardViewModel(seededRepo(), clock, mainDispatcherRule.testDispatcher)
         assertTrue(vm.uiState.value.isLoading)
 
         subscribe(vm)
@@ -83,7 +83,7 @@ class DashboardViewModelTest {
 
     @Test
     fun `counters follow expiry rules and item expiring today is in stock not expired`() = runTest {
-        val vm = DashboardViewModel(seededRepo(), clock)
+        val vm = DashboardViewModel(seededRepo(), clock, mainDispatcherRule.testDispatcher)
         subscribe(vm)
 
         assertEquals(
@@ -94,7 +94,7 @@ class DashboardViewModelTest {
 
     @Test
     fun `item expiring today alone counts as today and in stock with zero expired`() = runTest {
-        val vm = DashboardViewModel(FakeFoodRepository(listOf(todayEggs)), clock)
+        val vm = DashboardViewModel(FakeFoodRepository(listOf(todayEggs)), clock, mainDispatcherRule.testDispatcher)
         subscribe(vm)
 
         val state = vm.uiState.value
@@ -107,7 +107,7 @@ class DashboardViewModelTest {
 
     @Test
     fun `items are sorted by expiry date ascending with status and days left`() = runTest {
-        val vm = DashboardViewModel(seededRepo(), clock)
+        val vm = DashboardViewModel(seededRepo(), clock, mainDispatcherRule.testDispatcher)
         subscribe(vm)
 
         val items = vm.uiState.value.items
@@ -123,7 +123,7 @@ class DashboardViewModelTest {
 
     @Test
     fun `empty repository yields hasAnyItems false and zero counters`() = runTest {
-        val vm = DashboardViewModel(FakeFoodRepository(), clock)
+        val vm = DashboardViewModel(FakeFoodRepository(), clock, mainDispatcherRule.testDispatcher)
         subscribe(vm)
 
         val state = vm.uiState.value
@@ -137,7 +137,7 @@ class DashboardViewModelTest {
 
     @Test
     fun `search is case and accent insensitive`() = runTest {
-        val vm = DashboardViewModel(seededRepo(), clock)
+        val vm = DashboardViewModel(seededRepo(), clock, mainDispatcherRule.testDispatcher)
         subscribe(vm)
 
         vm.onQueryChange("SUA")
@@ -153,7 +153,7 @@ class DashboardViewModelTest {
 
     @Test
     fun `blank search shows all items`() = runTest {
-        val vm = DashboardViewModel(seededRepo(), clock)
+        val vm = DashboardViewModel(seededRepo(), clock, mainDispatcherRule.testDispatcher)
         subscribe(vm)
 
         vm.onQueryChange("   ")
@@ -164,7 +164,7 @@ class DashboardViewModelTest {
 
     @Test
     fun `storage filter shows only items in that storage`() = runTest {
-        val vm = DashboardViewModel(seededRepo(), clock)
+        val vm = DashboardViewModel(seededRepo(), clock, mainDispatcherRule.testDispatcher)
         subscribe(vm)
 
         vm.onStorageFilterChange(StorageLocation.FREEZER)
@@ -176,7 +176,7 @@ class DashboardViewModelTest {
 
     @Test
     fun `status filter shows only items with that status`() = runTest {
-        val vm = DashboardViewModel(seededRepo(), clock)
+        val vm = DashboardViewModel(seededRepo(), clock, mainDispatcherRule.testDispatcher)
         subscribe(vm)
 
         vm.onStatusFilterChange(ExpiryStatus.SOON)
@@ -188,7 +188,7 @@ class DashboardViewModelTest {
 
     @Test
     fun `storage and status filters combine with search`() = runTest {
-        val vm = DashboardViewModel(seededRepo(), clock)
+        val vm = DashboardViewModel(seededRepo(), clock, mainDispatcherRule.testDispatcher)
         subscribe(vm)
 
         vm.onStorageFilterChange(StorageLocation.FREEZER)
@@ -201,7 +201,7 @@ class DashboardViewModelTest {
 
     @Test
     fun `summary always reflects all items regardless of filters`() = runTest {
-        val vm = DashboardViewModel(seededRepo(), clock)
+        val vm = DashboardViewModel(seededRepo(), clock, mainDispatcherRule.testDispatcher)
         subscribe(vm)
         val unfiltered = vm.uiState.value.summary
 
@@ -219,7 +219,7 @@ class DashboardViewModelTest {
 
     @Test
     fun `filters with no match give empty items but hasAnyItems true`() = runTest {
-        val vm = DashboardViewModel(seededRepo(), clock)
+        val vm = DashboardViewModel(seededRepo(), clock, mainDispatcherRule.testDispatcher)
         subscribe(vm)
 
         vm.onQueryChange("pizza")
@@ -236,7 +236,7 @@ class DashboardViewModelTest {
 
     @Test
     fun `clearFilters resets query storage and status and shows all items`() = runTest {
-        val vm = DashboardViewModel(seededRepo(), clock)
+        val vm = DashboardViewModel(seededRepo(), clock, mainDispatcherRule.testDispatcher)
         subscribe(vm)
         vm.onQueryChange("pizza")
         vm.onStorageFilterChange(StorageLocation.FREEZER)
@@ -256,7 +256,7 @@ class DashboardViewModelTest {
     @Test
     fun `adding editing and deleting in repository updates counters and list immediately`() = runTest {
         val repo = FakeFoodRepository(listOf(freshMeat))
-        val vm = DashboardViewModel(repo, clock)
+        val vm = DashboardViewModel(repo, clock, mainDispatcherRule.testDispatcher)
         subscribe(vm)
         assertEquals(InventorySummary(1, 0, 0, 0), vm.uiState.value.summary)
 
@@ -275,7 +275,7 @@ class DashboardViewModelTest {
     @Test
     fun `repository change keeps active filters applied`() = runTest {
         val repo = seededRepo()
-        val vm = DashboardViewModel(repo, clock)
+        val vm = DashboardViewModel(repo, clock, mainDispatcherRule.testDispatcher)
         subscribe(vm)
         vm.onStorageFilterChange(StorageLocation.FREEZER)
 
@@ -291,7 +291,7 @@ class DashboardViewModelTest {
     @Test
     fun `deleteItem removes item and emits ShowUndo with its name`() = runTest {
         val repo = seededRepo()
-        val vm = DashboardViewModel(repo, clock)
+        val vm = DashboardViewModel(repo, clock, mainDispatcherRule.testDispatcher)
         subscribe(vm)
 
         vm.deleteItem(3L)
@@ -305,7 +305,7 @@ class DashboardViewModelTest {
     @Test
     fun `deleteItem with unknown id does nothing`() = runTest {
         val repo = seededRepo()
-        val vm = DashboardViewModel(repo, clock)
+        val vm = DashboardViewModel(repo, clock, mainDispatcherRule.testDispatcher)
         subscribe(vm)
 
         vm.deleteItem(999L)
@@ -318,7 +318,7 @@ class DashboardViewModelTest {
     @Test
     fun `undoDelete restores the same item with its original id`() = runTest {
         val repo = seededRepo()
-        val vm = DashboardViewModel(repo, clock)
+        val vm = DashboardViewModel(repo, clock, mainDispatcherRule.testDispatcher)
         subscribe(vm)
 
         vm.deleteItem(3L)
@@ -333,7 +333,7 @@ class DashboardViewModelTest {
     @Test
     fun `undoDelete twice restores only once`() = runTest {
         val repo = seededRepo()
-        val vm = DashboardViewModel(repo, clock)
+        val vm = DashboardViewModel(repo, clock, mainDispatcherRule.testDispatcher)
         subscribe(vm)
 
         vm.deleteItem(3L)
@@ -348,9 +348,81 @@ class DashboardViewModelTest {
     }
 
     @Test
+    fun `undoDelete after onUndoExpired does not restore the item`() = runTest {
+        val repo = seededRepo()
+        val vm = DashboardViewModel(repo, clock, mainDispatcherRule.testDispatcher)
+        subscribe(vm)
+
+        vm.deleteItem(3L)
+        vm.events.first()
+        vm.onUndoExpired()
+        vm.undoDelete()
+
+        assertNull(repo.getById(3L))
+        assertFalse(vm.uiState.value.items.any { it.id == 3L })
+    }
+
+    @Test
+    fun `deleteItem emits ShowError and keeps item when repository delete throws`() = runTest {
+        val repo = seededRepo().apply { failDelete = true }
+        val vm = DashboardViewModel(repo, clock, mainDispatcherRule.testDispatcher)
+        subscribe(vm)
+
+        vm.deleteItem(3L)
+
+        assertEquals(DashboardEvent.ShowError, vm.events.first())
+        assertEquals(soonTofu, repo.getById(3L))
+        assertEquals(5, vm.uiState.value.items.size)
+        assertFalse(vm.uiState.value.error)
+        // A failed delete must not arm undo: nothing should be restored afterwards.
+        repo.failDelete = false
+        repo.delete(3L)
+        vm.undoDelete()
+        assertNull(repo.getById(3L))
+    }
+
+    @Test
+    fun `undoDelete emits ShowError when repository restore throws`() = runTest {
+        val repo = seededRepo()
+        val vm = DashboardViewModel(repo, clock, mainDispatcherRule.testDispatcher)
+        subscribe(vm)
+
+        vm.deleteItem(3L)
+        assertEquals(DashboardEvent.ShowUndo("Đậu phụ"), vm.events.first())
+        repo.failRestore = true
+        vm.undoDelete()
+
+        assertEquals(DashboardEvent.ShowError, vm.events.first())
+        assertNull(repo.getById(3L))
+        assertEquals(4, vm.uiState.value.items.size)
+    }
+
+    // --- error + retry ---
+
+    @Test
+    fun `failing observeAll shows error state and retry recovers to content`() = runTest {
+        val repo = seededRepo().apply { failObserve = true }
+        val vm = DashboardViewModel(repo, clock, mainDispatcherRule.testDispatcher)
+        subscribe(vm)
+
+        val errorState = vm.uiState.value
+        assertTrue(errorState.error)
+        assertFalse(errorState.isLoading)
+        assertTrue(errorState.items.isEmpty())
+
+        vm.retry()
+
+        val state = vm.uiState.value
+        assertFalse(state.error)
+        assertTrue(state.hasAnyItems)
+        assertEquals(listOf(1L, 2L, 3L, 5L, 4L), state.items.map { it.id })
+        assertEquals(InventorySummary(inStock = 4, today = 1, soon = 2, expired = 1), state.summary)
+    }
+
+    @Test
     fun `undoDelete without prior delete does nothing`() = runTest {
         val repo = seededRepo()
-        val vm = DashboardViewModel(repo, clock)
+        val vm = DashboardViewModel(repo, clock, mainDispatcherRule.testDispatcher)
         subscribe(vm)
 
         vm.undoDelete()
