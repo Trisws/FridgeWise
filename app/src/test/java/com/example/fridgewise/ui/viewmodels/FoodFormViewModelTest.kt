@@ -1,5 +1,6 @@
 package com.example.fridgewise.ui.viewmodels
 
+import com.example.fridgewise.data.model.FoodItem
 import com.example.fridgewise.data.model.FoodUnit
 import com.example.fridgewise.data.model.StorageLocation
 import com.example.fridgewise.testutil.FakeFoodRepository
@@ -187,5 +188,100 @@ class FoodFormViewModelTest {
         vm.save()
         assertEquals(FoodFormEvent.Saved, vm.events.first())
         assertEquals(1, repo.snapshot.size)
+    }
+
+    // ---- edit mode ----
+
+    private val existing = FoodItem(
+        id = 7,
+        name = "Thịt bò",
+        quantity = 0.5,
+        unit = FoodUnit.KILOGRAM,
+        purchaseDate = today.minusDays(2),
+        expiryDate = today.plusDays(9),
+        storage = StorageLocation.FREEZER,
+        priceVnd = 120000L,
+        createdAt = 12345L,
+    )
+
+    private fun editVm(id: Long = 7) = FoodFormViewModel(repo, clock, id)
+
+    @Test
+    fun `edit mode prefills all fields`() {
+        repo.seedItem(existing)
+        val s = editVm().uiState.value
+        assertTrue(s.isEditing)
+        assertFalse(s.isLoading)
+        assertFalse(s.notFound)
+        assertEquals("Thịt bò", s.name)
+        assertEquals("0,5", s.quantityText)
+        assertEquals(FoodUnit.KILOGRAM, s.unit)
+        assertEquals(today.minusDays(2), s.purchaseDate)
+        assertEquals(today.plusDays(9), s.expiryDate)
+        assertEquals(StorageLocation.FREEZER, s.storage)
+        assertEquals("120000", s.priceText)
+    }
+
+    @Test
+    fun `edit mode prefills whole quantity without decimals and null price as empty`() {
+        repo.seedItem(existing.copy(quantity = 2.0, priceVnd = null))
+        val s = editVm().uiState.value
+        assertEquals("2", s.quantityText)
+        assertEquals("", s.priceText)
+    }
+
+    @Test
+    fun `create mode is not editing and not loading`() {
+        val s = newVm().uiState.value
+        assertFalse(s.isEditing)
+        assertFalse(s.isLoading)
+        assertFalse(s.notFound)
+    }
+
+    @Test
+    fun `edit mode unknown id sets notFound`() {
+        val s = editVm(999).uiState.value
+        assertTrue(s.notFound)
+        assertFalse(s.isLoading)
+    }
+
+    @Test
+    fun `edit save updates same item keeping id and createdAt and emits Saved`() = runTest {
+        repo.seedItem(existing)
+        val vm = editVm()
+        vm.onNameChange("  Thịt heo ")
+        vm.onQuantityChange("1,5")
+        vm.onPriceChange("99.000")
+        vm.save()
+
+        assertEquals(FoodFormEvent.Saved, vm.events.first())
+        val item = repo.snapshot.single()
+        assertEquals(7L, item.id)
+        assertEquals(12345L, item.createdAt)
+        assertEquals("Thịt heo", item.name)
+        assertEquals(1.5, item.quantity, 0.0)
+        assertEquals(99000L, item.priceVnd)
+        assertEquals(today.plusDays(9), item.expiryDate)
+    }
+
+    @Test
+    fun `edit mode validation still applies`() = runTest {
+        repo.seedItem(existing)
+        val vm = editVm()
+        vm.onNameChange("   ")
+        vm.save()
+        assertEquals(FormError.NAME_REQUIRED, vm.uiState.value.errors.name)
+        assertEquals("Thịt bò", repo.snapshot.single().name)
+        assertFalse(vm.uiState.value.isSaving)
+    }
+
+    @Test
+    fun `edit save on unknown id is ignored`() = runTest {
+        val vm = editVm(999)
+        vm.onNameChange("X")
+        vm.onExpiryDateChange(today.plusDays(1))
+        vm.save()
+        assertTrue(repo.snapshot.isEmpty())
+        assertNull(withTimeoutOrNull(100) { vm.events.first() })
     }
 }

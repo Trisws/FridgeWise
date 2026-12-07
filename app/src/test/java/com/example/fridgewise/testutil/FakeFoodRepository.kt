@@ -27,6 +27,9 @@ class FakeFoodRepository(initial: List<FoodItem> = emptyList()) : FoodRepository
         return id
     }
 
+    /** Test helper: synchronously adds an item (keeps its id if non-zero). */
+    fun seedItem(item: FoodItem): Long = seed(item)
+
     private fun sorted(list: List<FoodItem>) =
         list.sortedWith(compareBy<FoodItem>({ it.expiryDate }, { it.name }))
 
@@ -53,7 +56,13 @@ class FakeFoodRepository(initial: List<FoodItem> = emptyList()) : FoodRepository
         emitAll(items)
     }
 
-    override fun observeById(id: Long): Flow<FoodItem?> = items.map { list -> list.firstOrNull { it.id == id } }
+    /** When true, observeById() collection throws. */
+    var failObserveById = false
+
+    override fun observeById(id: Long): Flow<FoodItem?> = flow {
+        if (failObserveById) throw IllegalStateException("observeById failed")
+        emitAll(items.map { list -> list.firstOrNull { it.id == id } })
+    }
 
     override suspend fun getAll(): List<FoodItem> = items.value
 
