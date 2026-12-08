@@ -59,8 +59,13 @@ Lessons from US-1:
 | Instrumented tests | `sdlc-tester` (Sonnet) | "Write instrumented tests only, no production changes: DAO on in-memory Room, WorkManager scheduler + worker with `work-testing`, prefs persistence, Compose UI 'add food → appears in dashboard, counters update'; run on the emulator; report a production bug instead of weakening a test" | 5 classes, 26 tests in `app/src/androidTest` (25 + 1 after review) | – |
 | Verification | Lead (Opus) | Re-ran `lint test assembleDebug connectedDebugAndroidTest` itself instead of trusting the agent report | 120 unit + 26 instrumented, 0 failures | – |
 | Manual QA checklist | Lead (Opus) | "Map every acceptance criterion to a manual check with a pass/fail column" | [05-testing.md](05-testing.md) §4, 34 rows | ⏸ Human runs the checklist |
+| Manual QA run | Lead (Sonnet 5.5, session switched by the human) | "Do the QA yourself, leave only the parts that really need a human" – drove the emulator over adb (`tools/qa/ui.py`), read the notification and job state with `dumpsys`, measured dark-mode contrast from screenshots | 31 pass, 3 partial (Q4, Q32, Q34), 1 unconfirmed (Q7); screenshots in `docs/qa-screenshots/` | ⏸ Human decides Q7 (tap Hoàn tác by hand), Q4 (accented search) and Q32 (TalkBack) |
 
 Lessons:
 - The Compose UI test failed first with `NoSuchMethodError` – not an app bug but a dependency skew: the app APK carried kotlinx-coroutines 1.9.0 (transitive) while the test APK expected 1.11.0. JVM tests can't see this class of problem; only running on a device did. Fixed with a version constraint on the existing transitive artifact (no new library). The reviewer pointed out that a debug-only constraint would leave release on 1.9.0, untested, so it now applies to all variants.
 - The UI test taps the read-only expiry field itself, so the US-2 blocker now has an automated regression test.
 - Instrumented tests are not in CI (no emulator on the runner) – a conscious trade-off for v1.0, noted for the retrospective.
+- A QA tool is only as good as its limits: adb could not type accents (Q4 partial) and its tap on the snackbar action did not register (Q7 unconfirmed). Those rows are marked as such instead of pass/fail, so nobody reads them as verified.
+- Reading the screen beat copying the SQLite file: a `run-as` copy of the DB (with WAL) was stale and nearly produced a wrong bug report.
+- The QA run found one product gap no automated test could: the Material 3 date picker is English on a non-Vietnamese device (NFR-2). Worth a Phase 9 candidate.
+- An agent driving a shared emulator must check which app is in front before every input: a double Back left the app and the next taps landed in the user's other app.
