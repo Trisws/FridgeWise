@@ -107,8 +107,8 @@ Auth, OCR, cloud sync, family sharing, reels, spending reports — see [product 
 
 | Story | Issue | Sprint |
 |---|---|---|
-| US-1 Inventory dashboard | [#1](https://github.com/Trisws/TaskMate/issues/1) | 1 |
-| US-2 Add food | [#2](https://github.com/Trisws/TaskMate/issues/2) | 1 |
-| US-3 Detail & edit | [#3](https://github.com/Trisws/TaskMate/issues/3) | 2 |
-| US-4 Expiry reminder | [#4](https://github.com/Trisws/TaskMate/issues/4) | 2 |
-| US-5 Recipe suggestions | [#5](https://github.com/Trisws/TaskMate/issues/5) | 3 (if time) |
+| US-1 Inventory dashboard | [#1](https://github.com/Trisws/FridgeWise/issues/1) | 1 |
+| US-2 Add food | [#2](https://github.com/Trisws/FridgeWise/issues/2) | 1 |
+| US-3 Detail & edit | [#3](https://github.com/Trisws/FridgeWise/issues/3) | 2 |
+| US-4 Expiry reminder | [#4](https://github.com/Trisws/FridgeWise/issues/4) | 2 |
+| US-5 Recipe suggestions | [#5](https://github.com/Trisws/FridgeWise/issues/5) | 3 (if time) |
