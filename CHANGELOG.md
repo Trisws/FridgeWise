@@ -5,8 +5,10 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
 
 ## [Unreleased]
 
+## [1.1.0] - 2026-12-08
+
 ### Changed
-- Redesigned UI based on UX research ([docs/07-redesign-research.md](docs/07-redesign-research.md)): calm off-white/deep-green theme with Be Vietnam Pro font; one summary card with an urgency bar replaces the four counter tiles and the status chip row; the inventory is grouped into Hết hạn / Dùng hôm nay / Sắp hết hạn / Còn tươi with relative times; Fridge/Freezer as a segmented control.
+- Redesigned UI based on UX research ([docs/07-redesign-research.md](docs/07-redesign-research.md)): calm off-white/deep-green theme with Be Vietnam Pro font; one summary card with an urgency bar replaces the four counter tiles and the status chip row; the inventory is grouped into Hết hạn / Dùng hôm nay / Sắp hết hạn / Còn tươi with relative times; Fridge/Freezer as a segmented control (#17).
 - Detail screen: status hero card with days left and a shelf-life progress bar; Sửa / Đã dùng hết in a bottom action bar.
 - Add/edit form: fields grouped into cards, Save button pinned at the bottom.
 
@@ -34,6 +36,7 @@ First release of FridgeWise Lite: a small offline Android app that tracks househ
 - The Material 3 date picker follows the device language, so it is English on a non-Vietnamese device.
 - Recipe suggestions (US-5, #5) are not part of this release.
 
-[Unreleased]: https://github.com/Trisws/FridgeWise/compare/v1.0.1...HEAD
+[Unreleased]: https://github.com/Trisws/FridgeWise/compare/v1.1.0...HEAD
+[1.1.0]: https://github.com/Trisws/FridgeWise/compare/v1.0.1...v1.1.0
 [1.0.1]: https://github.com/Trisws/FridgeWise/compare/v1.0.0...v1.0.1
 [1.0.0]: https://github.com/Trisws/FridgeWise/releases/tag/v1.0.0
