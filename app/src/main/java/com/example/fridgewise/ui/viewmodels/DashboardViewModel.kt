@@ -44,10 +44,30 @@ data class FoodItemUi(
     val daysLeft: Int,
 )
 
+/** Items of one expiry status, shown under one section header on the dashboard. */
+data class FoodGroup(val status: ExpiryStatus, val items: List<FoodItemUi>)
+
+private val GROUP_ORDER = listOf(ExpiryStatus.EXPIRED, ExpiryStatus.TODAY, ExpiryStatus.SOON, ExpiryStatus.FRESH)
+
+/**
+ * Pure grouping for the dashboard list: sections in urgency order (expired, today, soon, fresh),
+ * items inside a section sorted by days left, empty sections omitted.
+ */
+fun groupByStatus(items: List<FoodItemUi>): List<FoodGroup> =
+    GROUP_ORDER.mapNotNull { status ->
+        items.filter { it.status == status }
+            .sortedBy { it.daysLeft }
+            .takeIf { it.isNotEmpty() }
+            ?.let { FoodGroup(status, it) }
+    }
+
 data class DashboardUiState(
     val isLoading: Boolean = false,
+    /** Today per the injected clock; null until the first load. */
+    val today: LocalDate? = null,
     val summary: InventorySummary = InventorySummary(inStock = 0, today = 0, soon = 0, expired = 0),
     val items: List<FoodItemUi> = emptyList(),
+    val groups: List<FoodGroup> = emptyList(),
     val query: String = "",
     val storageFilter: StorageLocation? = null,
     val statusFilter: ExpiryStatus? = null,
@@ -90,8 +110,10 @@ class DashboardViewModel(
                     .filter { storage == null || it.storage == storage }
                     .filter { status == null || it.status == status }
                 DashboardUiState(
+                    today = today,
                     summary = ExpiryCalculator.summary(all, today),
                     items = items,
+                    groups = groupByStatus(items),
                     query = q,
                     storageFilter = storage,
                     statusFilter = status,
@@ -116,6 +138,11 @@ class DashboardViewModel(
 
     fun onStatusFilterChange(value: ExpiryStatus?) {
         statusFilter.value = value
+    }
+
+    /** Tapping a summary count: selects that status, or clears the filter if it is already selected. */
+    fun onStatusToggle(value: ExpiryStatus) {
+        statusFilter.value = if (statusFilter.value == value) null else value
     }
 
     fun clearFilters() {

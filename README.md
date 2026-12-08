@@ -14,18 +14,18 @@ FridgeWise Lite is one slice of the larger FridgeWise course project (household 
 - Dark mode, no INTERNET permission, data stays on the device (Room)
 
 ## Screenshots
-Captured during manual QA on an Android 17 (API 37) emulator, in [docs/qa-screenshots/](docs/qa-screenshots/):
+Redesigned UI, captured on an Android 17 (API 37) emulator, in [docs/qa-screenshots/](docs/qa-screenshots/) (the v1.0 screens are the `q*.png` files there):
 
-| Dashboard | Add food | Detail | Reminder opened | Dark mode |
-|---|---|---|---|---|
-| ![](docs/qa-screenshots/q03-list.png) | ![](docs/qa-screenshots/q10-form.png) | ![](docs/qa-screenshots/q18-detail.png) | ![](docs/qa-screenshots/q30-opened-from-notification.png) | ![](docs/qa-screenshots/q31-dark-dashboard.png) |
+| Dashboard | Add food | Detail | Dark mode |
+|---|---|---|---|
+| ![](docs/qa-screenshots/r-dashboard.png) | ![](docs/qa-screenshots/r-form.png) | ![](docs/qa-screenshots/r-detail.png) | ![](docs/qa-screenshots/r-dashboard-dark.png) |
 
 ## Build and run
 Requirements: JDK 17, Android SDK (compileSdk 37.1), an emulator or device with Android 8.0+ (minSdk 26).
 
 ```
 ./gradlew assembleDebug        # build
-./gradlew test                 # JVM unit tests (120)
+./gradlew test                 # JVM unit tests (160)
 ./gradlew lint                 # lint
 ./gradlew connectedDebugAndroidTest   # instrumented tests (27), needs a device
 ```
@@ -45,6 +45,7 @@ Stack: Kotlin, Jetpack Compose (Material 3), MVVM with StateFlow, Coroutines and
 | 8. Release | Lead agent, `devops-github` conventions | [CHANGELOG](CHANGELOG.md), tag-triggered CI release job, PR [#12](https://github.com/Trisws/FridgeWise/pull/12), [v1.0.0](https://github.com/Trisws/FridgeWise/releases/tag/v1.0.0) | ⏸ Human approved the `v1.0.0` tag |
 | 9. Maintenance | Lead agent, `sdlc-reviewer` (Opus) | Bug [#13](https://github.com/Trisws/FridgeWise/issues/13), fix PR [#14](https://github.com/Trisws/FridgeWise/pull/14), [v1.0.1](https://github.com/Trisws/FridgeWise/releases/tag/v1.0.1) | ⏸ Human chose the bug and approved the `v1.0.1` tag |
 | 10. Retrospective | Lead agent | [Retrospective](docs/06-retrospective.md) | – |
+| 11. Redesign | Lead agent (UX research, mockups), `sdlc-coder` (Sonnet), `sdlc-reviewer` (Opus) | [Redesign research and spec](docs/07-redesign-research.md), mockup canvas | ⏸ Human asked for research first, then approved D1–D10 |
 
 The full log of prompts, agents and lessons per phase is in [docs/ai-workflow.md](docs/ai-workflow.md). Rules for any agent working here are in [AGENTS.md](AGENTS.md).
 

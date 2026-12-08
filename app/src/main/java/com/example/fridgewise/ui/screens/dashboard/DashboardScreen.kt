@@ -1,36 +1,36 @@
 package com.example.fridgewise.ui.screens.dashboard
 
 import androidx.compose.foundation.background
-import androidx.compose.foundation.horizontalScroll
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.calculateEndPadding
 import androidx.compose.foundation.layout.calculateStartPadding
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
-import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.material3.CircularProgressIndicator
-import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExtendedFloatingActionButton
-import androidx.compose.material3.FilterChip
+import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarDuration
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.SnackbarResult
 import androidx.compose.material3.SwipeToDismissBox
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
-import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.rememberSwipeToDismissBoxState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -38,14 +38,17 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.CustomAccessibilityAction
 import androidx.compose.ui.semantics.customActions
+import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.tooling.preview.PreviewLightDark
+import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.example.fridgewise.R
@@ -56,16 +59,19 @@ import com.example.fridgewise.data.model.StorageLocation
 import com.example.fridgewise.ui.components.EmptyState
 import com.example.fridgewise.ui.components.FoodItemRow
 import com.example.fridgewise.ui.components.NotificationPermissionOnFirstRun
-import com.example.fridgewise.ui.components.StorageFilterChips
+import com.example.fridgewise.ui.components.StorageSegmentedControl
 import com.example.fridgewise.ui.components.SummaryCard
-import com.example.fridgewise.ui.components.formatDate
+import com.example.fridgewise.ui.components.formatDayMonth
+import com.example.fridgewise.ui.components.iconRes
 import com.example.fridgewise.ui.components.quantityText
+import com.example.fridgewise.ui.components.weekdayName
 import com.example.fridgewise.ui.theme.Dimens
 import com.example.fridgewise.ui.theme.FridgeWiseTheme
 import com.example.fridgewise.ui.viewmodels.DashboardEvent
 import com.example.fridgewise.ui.viewmodels.DashboardUiState
 import com.example.fridgewise.ui.viewmodels.DashboardViewModel
 import com.example.fridgewise.ui.viewmodels.FoodItemUi
+import com.example.fridgewise.ui.viewmodels.groupByStatus
 import kotlinx.coroutines.flow.collectLatest
 import java.time.LocalDate
 
@@ -110,7 +116,7 @@ fun DashboardScreen(
         snackbarHostState = snackbarHostState,
         onQueryChange = viewModel::onQueryChange,
         onStorageFilterChange = viewModel::onStorageFilterChange,
-        onStatusFilterChange = viewModel::onStatusFilterChange,
+        onStatusToggle = viewModel::onStatusToggle,
         onClearFilters = viewModel::clearFilters,
         onRetry = viewModel::retry,
         onDeleteItem = viewModel::deleteItem,
@@ -120,7 +126,7 @@ fun DashboardScreen(
     )
 }
 
-/** Stateless dashboard UI (S1 in docs/02-ux-ui.md). */
+/** Stateless dashboard UI (S1 in docs/02-ux-ui.md, redesigned in docs/07-redesign-research.md). */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun DashboardContent(
@@ -128,7 +134,7 @@ fun DashboardContent(
     snackbarHostState: SnackbarHostState,
     onQueryChange: (String) -> Unit,
     onStorageFilterChange: (StorageLocation?) -> Unit,
-    onStatusFilterChange: (ExpiryStatus?) -> Unit,
+    onStatusToggle: (ExpiryStatus) -> Unit,
     onClearFilters: () -> Unit,
     onRetry: () -> Unit,
     onDeleteItem: (Long) -> Unit,
@@ -139,23 +145,13 @@ fun DashboardContent(
 ) {
     Scaffold(
         modifier = modifier.fillMaxSize(),
-        topBar = {
-            TopAppBar(
-                title = { Text(stringResource(R.string.dashboard_title)) },
-                actions = {
-                    IconButton(onClick = onSettingsClick) {
-                        Icon(
-                            painter = painterResource(R.drawable.ic_settings),
-                            contentDescription = stringResource(R.string.cd_settings),
-                        )
-                    }
-                },
-            )
-        },
+        containerColor = MaterialTheme.colorScheme.background,
         snackbarHost = { SnackbarHost(snackbarHostState) },
         floatingActionButton = {
             ExtendedFloatingActionButton(
                 onClick = onAddClick,
+                containerColor = MaterialTheme.colorScheme.primary,
+                contentColor = MaterialTheme.colorScheme.onPrimary,
                 icon = { Icon(painter = painterResource(R.drawable.ic_add), contentDescription = null) },
                 text = { Text(stringResource(R.string.action_add_food)) },
             )
@@ -182,11 +178,12 @@ fun DashboardContent(
                 contentPadding = innerPadding,
                 onQueryChange = onQueryChange,
                 onStorageFilterChange = onStorageFilterChange,
-                onStatusFilterChange = onStatusFilterChange,
+                onStatusToggle = onStatusToggle,
                 onClearFilters = onClearFilters,
                 onDeleteItem = onDeleteItem,
                 onItemClick = onItemClick,
                 onAddClick = onAddClick,
+                onSettingsClick = onSettingsClick,
             )
         }
     }
@@ -198,11 +195,12 @@ private fun DashboardList(
     contentPadding: PaddingValues,
     onQueryChange: (String) -> Unit,
     onStorageFilterChange: (StorageLocation?) -> Unit,
-    onStatusFilterChange: (ExpiryStatus?) -> Unit,
+    onStatusToggle: (ExpiryStatus) -> Unit,
     onClearFilters: () -> Unit,
     onDeleteItem: (Long) -> Unit,
     onItemClick: (Long) -> Unit,
     onAddClick: () -> Unit,
+    onSettingsClick: () -> Unit,
 ) {
     val layoutDirection = LocalLayoutDirection.current
     LazyColumn(
@@ -216,27 +214,18 @@ private fun DashboardList(
         ),
         verticalArrangement = Arrangement.spacedBy(Dimens.sm),
     ) {
-        item(key = "summary") { SummaryGrid(state.summary) }
-        item(key = "search") {
-            OutlinedTextField(
-                value = state.query,
-                onValueChange = onQueryChange,
-                modifier = Modifier.fillMaxWidth(),
-                placeholder = { Text(stringResource(R.string.search_placeholder)) },
-                leadingIcon = {
-                    Icon(
-                        painter = painterResource(R.drawable.ic_search),
-                        contentDescription = stringResource(R.string.cd_search),
-                    )
-                },
-                singleLine = true,
+        item(key = "header") { DashboardHeader(state.today, onSettingsClick) }
+        item(key = "summary") {
+            SummaryCard(
+                summary = state.summary,
+                selectedStatus = state.statusFilter,
+                onStatusClick = onStatusToggle,
+                modifier = Modifier.padding(vertical = Dimens.sm),
             )
         }
+        item(key = "search") { SearchField(query = state.query, onQueryChange = onQueryChange) }
         item(key = "storage_filter") {
-            StorageFilterChips(selected = state.storageFilter, onSelect = onStorageFilterChange)
-        }
-        item(key = "status_filter") {
-            StatusFilterChips(selected = state.statusFilter, onSelect = onStatusFilterChange)
+            StorageSegmentedControl(selected = state.storageFilter, onSelect = onStorageFilterChange)
         }
 
         when {
@@ -260,85 +249,130 @@ private fun DashboardList(
                 )
             }
 
-            else -> items(state.items, key = { it.id }) { item ->
-                SwipeToDeleteRow(
-                    item = item,
-                    onDelete = { onDeleteItem(item.id) },
-                    onClick = { onItemClick(item.id) },
-                    modifier = Modifier.animateItem(),
-                )
+            else -> state.groups.forEach { group ->
+                item(key = "header_${group.status}") { GroupHeader(group.status, Modifier.padding(top = Dimens.sm)) }
+                items(group.items, key = { it.id }) { item ->
+                    SwipeToDeleteRow(
+                        item = item,
+                        onDelete = { onDeleteItem(item.id) },
+                        onClick = { onItemClick(item.id) },
+                        modifier = Modifier.animateItem(),
+                    )
+                }
             }
         }
     }
 }
 
 @Composable
-private fun SummaryGrid(summary: InventorySummary) {
-    val colors = FridgeWiseTheme.expiryColors
-    Column(verticalArrangement = Arrangement.spacedBy(Dimens.sm)) {
-        Row(horizontalArrangement = Arrangement.spacedBy(Dimens.sm)) {
-            SummaryCard(
-                count = summary.inStock,
-                label = stringResource(R.string.summary_in_stock),
-                icon = R.drawable.ic_fridge,
-                containerColor = MaterialTheme.colorScheme.primaryContainer,
-                contentColor = MaterialTheme.colorScheme.onPrimaryContainer,
-                modifier = Modifier.weight(1f),
-            )
-            SummaryCard(
-                count = summary.today,
-                label = stringResource(R.string.summary_today),
-                icon = R.drawable.ic_today,
-                containerColor = colors.today.container,
-                contentColor = colors.today.content,
-                modifier = Modifier.weight(1f),
+private fun DashboardHeader(today: LocalDate?, onSettingsClick: () -> Unit) {
+    Row(verticalAlignment = Alignment.CenterVertically) {
+        Column(modifier = Modifier.weight(1f)) {
+            if (today != null) {
+                Text(
+                    text = stringResource(R.string.date_line, weekdayName(today), today.dayOfMonth, today.monthValue),
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            }
+            Text(
+                text = stringResource(R.string.dashboard_title),
+                style = MaterialTheme.typography.headlineMedium,
+                modifier = Modifier.semantics { heading() },
             )
         }
-        Row(horizontalArrangement = Arrangement.spacedBy(Dimens.sm)) {
-            SummaryCard(
-                count = summary.soon,
-                label = stringResource(R.string.summary_soon),
-                icon = R.drawable.ic_schedule,
-                containerColor = colors.soon.container,
-                contentColor = colors.soon.content,
-                modifier = Modifier.weight(1f),
-            )
-            SummaryCard(
-                count = summary.expired,
-                label = stringResource(R.string.summary_expired),
-                icon = R.drawable.ic_warning,
-                containerColor = colors.expired.container,
-                contentColor = colors.expired.content,
-                modifier = Modifier.weight(1f),
-            )
+        Surface(
+            onClick = onSettingsClick,
+            modifier = Modifier.size(Dimens.iconButtonSize),
+            shape = CircleShape,
+            color = MaterialTheme.colorScheme.surfaceContainerLowest,
+            border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
+        ) {
+            Box(contentAlignment = Alignment.Center) {
+                Icon(
+                    painter = painterResource(R.drawable.ic_settings),
+                    contentDescription = stringResource(R.string.cd_settings),
+                )
+            }
         }
     }
 }
 
-private val statusFilterOptions = listOf(
-    null to R.string.status_filter_all,
-    ExpiryStatus.TODAY to R.string.status_filter_today,
-    ExpiryStatus.SOON to R.string.status_filter_soon,
-    ExpiryStatus.EXPIRED to R.string.status_filter_expired,
-    ExpiryStatus.FRESH to R.string.status_filter_fresh,
-)
-
+/** Filled white, fully rounded, 48 dp search field. */
 @Composable
-private fun StatusFilterChips(selected: ExpiryStatus?, onSelect: (ExpiryStatus?) -> Unit) {
-    Row(
-        modifier = Modifier.horizontalScroll(rememberScrollState()),
-        horizontalArrangement = Arrangement.spacedBy(Dimens.sm),
+private fun SearchField(query: String, onQueryChange: (String) -> Unit) {
+    Surface(
+        modifier = Modifier.fillMaxWidth().height(Dimens.searchHeight),
+        shape = CircleShape,
+        color = MaterialTheme.colorScheme.surfaceContainerLowest,
+        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
     ) {
-        statusFilterOptions.forEach { (status, labelRes) ->
-            FilterChip(
-                selected = selected == status,
-                onClick = { onSelect(status) },
-                label = { Text(stringResource(labelRes)) },
+        Row(
+            modifier = Modifier.padding(horizontal = Dimens.md),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(12.dp),
+        ) {
+            Icon(
+                painter = painterResource(R.drawable.ic_search),
+                contentDescription = stringResource(R.string.cd_search),
+                tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                modifier = Modifier.size(20.dp),
+            )
+            BasicTextField(
+                value = query,
+                onValueChange = onQueryChange,
+                modifier = Modifier.weight(1f),
+                singleLine = true,
+                textStyle = MaterialTheme.typography.bodyLarge.copy(color = MaterialTheme.colorScheme.onSurface),
+                cursorBrush = SolidColor(MaterialTheme.colorScheme.primary),
+                decorationBox = { innerTextField ->
+                    Box(contentAlignment = Alignment.CenterStart) {
+                        if (query.isEmpty()) {
+                            Text(
+                                text = stringResource(R.string.search_placeholder),
+                                style = MaterialTheme.typography.bodyLarge,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            )
+                        }
+                        innerTextField()
+                    }
+                },
             )
         }
     }
 }
 
+/** Section header: status icon + uppercase label in the status content color. */
+@Composable
+private fun GroupHeader(status: ExpiryStatus, modifier: Modifier = Modifier) {
+    val color = FridgeWiseTheme.expiryColors.forStatus(status).content
+    Row(
+        modifier = modifier.semantics { heading() },
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(6.dp),
+    ) {
+        Icon(
+            painter = painterResource(status.iconRes()),
+            contentDescription = null,
+            tint = color,
+            modifier = Modifier.size(16.dp),
+        )
+        Text(
+            text = stringResource(status.groupLabelRes()).uppercase(),
+            style = MaterialTheme.typography.labelMedium,
+            color = color,
+        )
+    }
+}
+
+private fun ExpiryStatus.groupLabelRes(): Int = when (this) {
+    ExpiryStatus.EXPIRED -> R.string.group_expired
+    ExpiryStatus.TODAY -> R.string.group_today
+    ExpiryStatus.SOON -> R.string.group_soon
+    ExpiryStatus.FRESH -> R.string.group_fresh
+}
+
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 private fun SwipeToDeleteRow(
     item: FoodItemUi,
@@ -360,7 +394,7 @@ private fun SwipeToDeleteRow(
             Box(
                 modifier = Modifier
                     .fillMaxSize()
-                    .background(MaterialTheme.colorScheme.errorContainer, MaterialTheme.shapes.medium)
+                    .background(MaterialTheme.colorScheme.errorContainer, MaterialTheme.shapes.large)
                     .padding(horizontal = Dimens.lg),
                 contentAlignment = Alignment.CenterEnd,
             ) {
@@ -375,7 +409,7 @@ private fun SwipeToDeleteRow(
         FoodItemRow(
             name = item.name,
             quantityText = quantityText(item.quantity, item.unit),
-            expiryText = formatDate(item.expiryDate),
+            expiryText = formatDayMonth(item.expiryDate),
             storage = item.storage,
             status = item.status,
             daysLeft = item.daysLeft,
@@ -385,10 +419,10 @@ private fun SwipeToDeleteRow(
 }
 
 private val previewItems = listOf(
-    FoodItemUi(1, "Sữa tươi", 1.0, FoodUnit.BOTTLE, LocalDate.of(2026, 12, 7), StorageLocation.FRIDGE, ExpiryStatus.TODAY, 0),
-    FoodItemUi(2, "Thịt bò", 500.0, FoodUnit.GRAM, LocalDate.of(2026, 12, 9), StorageLocation.FREEZER, ExpiryStatus.SOON, 2),
-    FoodItemUi(3, "Trứng gà", 10.0, FoodUnit.FRUIT, LocalDate.of(2026, 12, 17), StorageLocation.FRIDGE, ExpiryStatus.FRESH, 10),
-    FoodItemUi(4, "Sữa chua", 4.0, FoodUnit.BOX, LocalDate.of(2026, 12, 4), StorageLocation.FRIDGE, ExpiryStatus.EXPIRED, -3),
+    FoodItemUi(1, "Sữa tươi", 1.0, FoodUnit.BOTTLE, LocalDate.of(2026, 12, 8), StorageLocation.FRIDGE, ExpiryStatus.TODAY, 0),
+    FoodItemUi(2, "Thịt bò", 500.0, FoodUnit.GRAM, LocalDate.of(2026, 12, 10), StorageLocation.FREEZER, ExpiryStatus.SOON, 2),
+    FoodItemUi(3, "Trứng gà", 10.0, FoodUnit.FRUIT, LocalDate.of(2026, 12, 18), StorageLocation.FRIDGE, ExpiryStatus.FRESH, 10),
+    FoodItemUi(4, "Sữa chua", 4.0, FoodUnit.BOX, LocalDate.of(2026, 12, 5), StorageLocation.FRIDGE, ExpiryStatus.EXPIRED, -3),
 )
 
 @PreviewLightDark
@@ -397,14 +431,16 @@ private fun DashboardContentPreview() {
     FridgeWiseTheme {
         DashboardContent(
             state = DashboardUiState(
+                today = LocalDate.of(2026, 12, 8),
                 summary = InventorySummary(inStock = 3, today = 1, soon = 1, expired = 1),
                 items = previewItems,
+                groups = groupByStatus(previewItems),
                 hasAnyItems = true,
             ),
             snackbarHostState = remember { SnackbarHostState() },
             onQueryChange = {},
             onStorageFilterChange = {},
-            onStatusFilterChange = {},
+            onStatusToggle = {},
             onClearFilters = {},
             onRetry = {},
             onDeleteItem = {},
@@ -420,11 +456,11 @@ private fun DashboardContentPreview() {
 private fun DashboardEmptyPreview() {
     FridgeWiseTheme {
         DashboardContent(
-            state = DashboardUiState(),
+            state = DashboardUiState(today = LocalDate.of(2026, 12, 8)),
             snackbarHostState = remember { SnackbarHostState() },
             onQueryChange = {},
             onStorageFilterChange = {},
-            onStatusFilterChange = {},
+            onStatusToggle = {},
             onClearFilters = {},
             onRetry = {},
             onDeleteItem = {},
