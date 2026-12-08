@@ -1,6 +1,6 @@
 # Retrospective – FridgeWise Lite v1.0
 
-An honest look back at building FridgeWise Lite with AI agents across a full SDLC. Releases: [v1.0.0](https://github.com/Trisws/TaskMate/releases/tag/v1.0.0), [v1.0.1](https://github.com/Trisws/TaskMate/releases/tag/v1.0.1).
+An honest look back at building FridgeWise Lite with AI agents across a full SDLC. Releases: [v1.0.0](https://github.com/Trisws/FridgeWise/releases/tag/v1.0.0), [v1.0.1](https://github.com/Trisws/FridgeWise/releases/tag/v1.0.1).
 
 ## What shipped
 - 4 of 5 stories (US-1 to US-4, the *must* stories). US-5 (recipe suggestions, *could*) was deliberately left for v1.1.
@@ -35,4 +35,3 @@ An honest look back at building FridgeWise Lite with AI agents across a full SDL
 - US-5 recipe suggestions (v1.1).
 - Run instrumented tests in CI with an emulator action, and sign release builds with a keystore held in GitHub Secrets.
 - Fix the stack description in `.claude/CLAUDE.md` (it still lists Angular and C#, which this project does not use).
-- Rename the GitHub repository from `TaskMate` to `FridgeWise`.

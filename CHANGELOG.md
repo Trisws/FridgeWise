@@ -26,6 +26,6 @@ First release of FridgeWise Lite: a small offline Android app that tracks househ
 - The Material 3 date picker follows the device language, so it is English on a non-Vietnamese device.
 - Recipe suggestions (US-5, #5) are not part of this release.
 
-[Unreleased]: https://github.com/Trisws/TaskMate/compare/v1.0.1...HEAD
-[1.0.1]: https://github.com/Trisws/TaskMate/compare/v1.0.0...v1.0.1
-[1.0.0]: https://github.com/Trisws/TaskMate/releases/tag/v1.0.0
+[Unreleased]: https://github.com/Trisws/FridgeWise/compare/v1.0.1...HEAD
+[1.0.1]: https://github.com/Trisws/FridgeWise/compare/v1.0.0...v1.0.1
+[1.0.0]: https://github.com/Trisws/FridgeWise/releases/tag/v1.0.0
