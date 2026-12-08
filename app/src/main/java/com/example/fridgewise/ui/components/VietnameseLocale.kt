@@ -9,7 +9,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalResources
 import java.util.Locale
 
-private val VIETNAMESE: Locale = Locale.forLanguageTag("vi-VN")
+val VIETNAMESE_LOCALE: Locale = Locale.forLanguageTag("vi-VN")
 
 /**
  * Renders [content] with Vietnamese resources and locale, whatever the device language is.
@@ -23,7 +23,7 @@ fun ProvideVietnameseLocale(content: @Composable () -> Unit) {
     val base = LocalContext.current
     val deviceConfig = LocalConfiguration.current
     val localized = remember(base, deviceConfig) {
-        val config = Configuration(deviceConfig).apply { setLocale(VIETNAMESE) }
+        val config = Configuration(deviceConfig).apply { setLocale(VIETNAMESE_LOCALE) }
         base.createConfigurationContext(config)
     }
     CompositionLocalProvider(

@@ -88,7 +88,6 @@ Notes:
 | Fix + regression test | Lead (Sonnet 5.5) | "Check and fix" | `ProvideVietnameseLocale`, explicit Vietnamese `DatePickerState`, `AddFoodFlowTest.datePicker_isVietnamese_whateverTheDeviceLanguage` | Human allowed emulator use |
 
 Lessons:
-- Four attempts failed before the cause was found, each fixing only part of it: (1) a Compose locale provider is ignored because the dialog window re-provides the device locale; (2) Material 3 reads `LocalResources`, not only `LocalContext`; (3) the calendar locale lives in `DatePickerState`, and `rememberDatePickerState` has no locale parameter, so the public `DatePickerState(locale, ...)` factory is needed. Logging the locale at each layer found it faster than reasoning.
+- Several attempts failed before the cause was found, each fixing only part of it: (1) a Compose locale provider is ignored because the dialog window re-provides the device locale; (2) Material 3 reads `LocalResources`, not only `LocalContext`; (3) the calendar locale lives in `DatePickerState`, and `rememberDatePickerState` has no locale parameter, so the public `DatePickerState(locale, ...)` factory is needed. Logging the locale at each layer found it faster than reasoning.
 - The regression test first failed on the old code for the right reason, then passed (27 instrumented tests, 120 unit tests, lint and assembleDebug all green).
-- Trade-off: the state is `remember`ed rather than saved, so a rotation while the picker is open resets the picker's selection.
-
+- Review (Opus) caught that `remember` would lose the user's pick on rotation, and that two assertions of the first regression test could not fail (month name depends on today's date; weekday headers are narrow text): the state is now saved with a `listSaver`, and the test checks weekday content descriptions and every English month name instead, and skips itself on a Vietnamese device.

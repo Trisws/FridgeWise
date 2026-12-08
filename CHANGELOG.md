@@ -10,9 +10,6 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
 ### Fixed
 - The expiry-date picker is now fully Vietnamese (title, weekday and month names) on devices set to another language (#13).
 
-### Changed
-- Known issue from 1.0.0 about the English date picker is resolved.
-
 ## [1.0.0] - 2026-12-08
 
 First release of FridgeWise Lite: a small offline Android app that tracks household fridge food and expiry dates.
