@@ -2,6 +2,7 @@ package com.example.fridgewise.ui
 
 import android.content.Context
 import androidx.compose.ui.test.ExperimentalTestApi
+import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.hasSetTextAction
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.v2.createEmptyComposeRule
@@ -123,6 +124,22 @@ class AddFoodFlowTest {
         compose.waitUntilAtLeastOneExists(hasText("Sữa tươi"), 10_000)
         compose.onNodeWithText(str(R.string.empty_fridge_title)).assertDoesNotExist()
         assertCounters(inStock = 1, today = 1, soon = 0, expired = 0)
+    }
+
+    @Test
+    fun datePicker_isVietnamese_whateverTheDeviceLanguage() {
+        // Regression test for #13: the Material 3 picker followed the device language (English on en-US).
+        launch()
+        compose.onAllNodesWithText(str(R.string.action_add_food))[0].performClick()
+        compose.waitUntilAtLeastOneExists(hasText(str(R.string.field_expiry_date)), 5_000)
+        compose.onNode(hasText(str(R.string.field_expiry_date))).performScrollTo().performClick()
+        compose.waitUntilAtLeastOneExists(hasText(str(R.string.action_ok)), 5_000)
+
+        compose.onNodeWithText("Ngày đã chọn").assertExists()
+        compose.onAllNodesWithText("Select date").assertCountEquals(0)
+        // Month and weekday names come from the calendar locale, not the labels.
+        compose.onAllNodesWithText("December", substring = true).assertCountEquals(0)
+        compose.onAllNodesWithText("Monday", substring = true).assertCountEquals(0)
     }
 
     @Test

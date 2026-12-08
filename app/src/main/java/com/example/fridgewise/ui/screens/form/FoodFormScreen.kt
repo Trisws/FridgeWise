@@ -22,7 +22,10 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Button
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.DatePicker
+import androidx.compose.material3.DatePickerDefaults
 import androidx.compose.material3.DatePickerDialog
+import androidx.compose.material3.DatePickerState
+import androidx.compose.material3.DisplayMode
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExposedDropdownMenuAnchorType
@@ -41,7 +44,6 @@ import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
-import androidx.compose.material3.rememberDatePickerState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -70,6 +72,7 @@ import com.example.fridgewise.R
 import com.example.fridgewise.data.model.FoodUnit
 import com.example.fridgewise.data.model.StorageLocation
 import com.example.fridgewise.ui.components.EmptyState
+import com.example.fridgewise.ui.components.ProvideVietnameseLocale
 import com.example.fridgewise.ui.components.formatDate
 import com.example.fridgewise.ui.components.iconRes
 import com.example.fridgewise.ui.components.labelRes
@@ -83,6 +86,7 @@ import com.example.fridgewise.ui.viewmodels.FormError
 import java.time.Instant
 import java.time.LocalDate
 import java.time.ZoneOffset
+import java.util.Locale
 
 /** Stateful add/edit-food screen: wires [FoodFormViewModel] state and events to [FoodFormContent]. */
 @Composable
@@ -363,26 +367,39 @@ private fun DateField(
     }
 
     if (showPicker) {
-        val pickerState = rememberDatePickerState(
-            initialSelectedDateMillis = date?.atStartOfDay(ZoneOffset.UTC)?.toInstant()?.toEpochMilli(),
-        )
-        DatePickerDialog(
-            onDismissRequest = { showPicker = false },
-            confirmButton = {
-                TextButton(
-                    onClick = {
-                        pickerState.selectedDateMillis?.let { ms ->
-                            onDateSelected(Instant.ofEpochMilli(ms).atZone(ZoneOffset.UTC).toLocalDate())
-                        }
-                        showPicker = false
-                    },
-                ) { Text(stringResource(R.string.action_ok)) }
-            },
-            dismissButton = {
-                TextButton(onClick = { showPicker = false }) { Text(stringResource(R.string.action_cancel)) }
-            },
-        ) {
-            DatePicker(state = pickerState)
+        ProvideVietnameseLocale {
+            // The state must be created inside the provider: it captures the locale when it is remembered.
+            val pickerState = remember {
+                DatePickerState(
+                    locale = Locale.forLanguageTag("vi-VN"),
+                    initialSelectedDateMillis = date?.atStartOfDay(ZoneOffset.UTC)?.toInstant()?.toEpochMilli(),
+                    initialDisplayedMonthMillis = null,
+                    yearRange = DatePickerDefaults.YearRange,
+                    initialDisplayMode = DisplayMode.Picker,
+                )
+            }
+            DatePickerDialog(
+                onDismissRequest = { showPicker = false },
+                confirmButton = {
+                    TextButton(
+                        onClick = {
+                            pickerState.selectedDateMillis?.let { ms ->
+                                onDateSelected(Instant.ofEpochMilli(ms).atZone(ZoneOffset.UTC).toLocalDate())
+                            }
+                            showPicker = false
+                        },
+                    ) { Text(stringResource(R.string.action_ok)) }
+                },
+                dismissButton = {
+                    TextButton(onClick = { showPicker = false }) { Text(stringResource(R.string.action_cancel)) }
+                },
+            ) {
+                // A dialog is a separate window and re-provides the device locale, so the picker itself
+                // needs the provider again; the state above already holds the Vietnamese calendar.
+                ProvideVietnameseLocale {
+                    DatePicker(state = pickerState)
+                }
+            }
         }
     }
 }
