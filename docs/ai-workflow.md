@@ -69,3 +69,13 @@ Lessons:
 - Reading the screen beat copying the SQLite file: a `run-as` copy of the DB (with WAL) was stale and nearly produced a wrong bug report.
 - The QA run found one product gap no automated test could: the Material 3 date picker is English on a non-Vietnamese device (NFR-2). Worth a Phase 9 candidate.
 - An agent driving a shared emulator must check which app is in front before every input: a double Back left the app and the next taps landed in the user's other app.
+
+## Phase 8 – Release v1.0.0
+
+| Step | Agent / skill | Key prompt | Output | Human checkpoint |
+|------|---------------|-----------|--------|------------------|
+| Release prep | Lead (Sonnet 5.5) | "versionCode/versionName, CHANGELOG (Keep a Changelog), CI on tag push builds the APK and creates a GitHub Release" | `versionName` 1.0.0, `CHANGELOG.md`, `release` job in `android-ci.yml` | ⏸ Human approves before the `v1.0.0` tag is pushed |
+
+Notes:
+- The release job reuses the debug APK from the `build` job: there is no signing keystore and secrets must not live in source, so the asset is installable for a demo but not a Play Store build.
+- Release notes are cut from the matching `CHANGELOG.md` section, so the changelog stays the single source.
