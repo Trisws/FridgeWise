@@ -98,3 +98,19 @@ Lessons:
 |------|---------------|-----------|--------|------------------|
 | Wrap-up | Lead (Sonnet 5.5) | "Retrospective: what worked, what went wrong, where agents helped; README with the SDLC phase table" | [06-retrospective.md](06-retrospective.md), `README.md` | Human reads the retrospective and the open items |
 
+
+## Phase 11 – UI redesign (v1.1)
+
+| Step | Agent / skill | Key prompt | Output | Human checkpoint |
+|------|---------------|-----------|--------|------------------|
+| UX research | Lead (Opus 5.5), web search | "Before redesigning, look at UI/UX references online first" | [07-redesign-research.md](07-redesign-research.md) (sources, problems in v1.0, decisions D1–D10) | ⏸ Human asked for research before any design |
+| Mockups | Lead (Opus 5.5), Claude design canvas | "Mockups for Dashboard, Add food and Detail from the research" | Canvas with three artboards, implementation spec appended to the research note | ⏸ Human approved all of D1–D10 ("Duyệt, làm hết") |
+| Implementation | `sdlc-coder` (Sonnet 5.5) | "Implement the spec in `docs/07-redesign-research.md`; grouping, quick expiry and stepper logic in the ViewModel with unit tests" | Theme tokens, Be Vietnam Pro font, new components, 4 new unit-test classes | – |
+| Visual QA | Lead (Opus 5.5), emulator + `tools/qa/ui.py` | "Compare each screen with the mockup, light and dark" | `r-*.png` screenshots | Human allowed emulator use |
+| Review | `sdlc-reviewer` (Opus 5.5) | "Review against the spec: correctness, accessibility, dark-mode contrast, test quality" | Review comment on the PR | – |
+
+Lessons:
+- Asking for references first changed the design: grouping by urgency and relative times came from comparable apps, not from the first instinct to restyle the existing tiles.
+- Screenshots caught two bugs the tests could not: a truncated label ("Dùng hôm" on a narrow tile) and a dark-mode summary card whose green "fresh" bar segment matched the card colour.
+- Restarting the emulator wiped the seeded data; seeding the Room file through `run-as` is quicker than typing items through the UI.
+- Review (Opus) measured what screenshots could not: the selected summary count fell to 3.9:1 contrast (selection is now a 2 dp outline on the same fill), and the storage segments were 40 dp touch targets (now 48 dp). It also found that a chip can light up in edit mode when the saved date happens to equal today + N; that is kept on purpose, because the chip describes the date and a test covers it.

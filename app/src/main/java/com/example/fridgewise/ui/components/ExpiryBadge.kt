@@ -15,8 +15,8 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
-import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.tooling.preview.PreviewLightDark
 import androidx.compose.ui.unit.dp
 import com.example.fridgewise.R
@@ -26,36 +26,46 @@ import com.example.fridgewise.ui.theme.FridgeWiseTheme
 import kotlin.math.abs
 
 /**
- * Pill showing an item's expiry status as icon + text + color (never color alone).
+ * Trailing expiry info of a list row: status icon + relative time in the status color (never color
+ * alone), and optionally the short expiry date under it.
  *
  * @param daysLeft expiry date minus today; negative when expired.
+ * @param expiryText short formatted date, e.g. "09/12"; omitted when null.
  */
 @Composable
 fun ExpiryBadge(
     status: ExpiryStatus,
     daysLeft: Int,
     modifier: Modifier = Modifier,
+    expiryText: String? = null,
 ) {
     val colors = FridgeWiseTheme.expiryColors.forStatus(status)
     val label = expiryLabel(status, daysLeft)
-    val statusDescription = stringResource(status.descriptionRes())
-    Surface(
-        modifier = modifier.semantics { contentDescription = "$statusDescription, $label" },
-        shape = MaterialTheme.shapes.small,
-        color = colors.container,
-        contentColor = colors.content,
+    val description = expiryContentDescription(status, daysLeft)
+    Column(
+        modifier = modifier.clearAndSetSemantics { contentDescription = description },
+        horizontalAlignment = Alignment.End,
+        verticalArrangement = Arrangement.spacedBy(2.dp),
     ) {
         Row(
-            modifier = Modifier.padding(horizontal = Dimens.sm, vertical = Dimens.xs),
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(Dimens.xs),
         ) {
             Icon(
                 painter = painterResource(status.iconRes()),
                 contentDescription = null,
-                modifier = Modifier.size(16.dp),
+                tint = colors.content,
+                modifier = Modifier.size(14.dp),
             )
-            Text(text = label, style = MaterialTheme.typography.labelMedium)
+            Text(text = label, style = MaterialTheme.typography.labelLarge, color = colors.content, maxLines = 1)
+        }
+        if (expiryText != null) {
+            Text(
+                text = stringResource(R.string.food_expiry_date, expiryText),
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                maxLines = 1,
+            )
         }
     }
 }
@@ -67,6 +77,11 @@ internal fun expiryLabel(status: ExpiryStatus, daysLeft: Int): String = when (st
     ExpiryStatus.TODAY -> stringResource(R.string.expiry_today)
     ExpiryStatus.EXPIRED -> stringResource(R.string.expiry_expired, abs(daysLeft))
 }
+
+/** Status and days for screen readers, e.g. "Sắp hết hạn, Còn 2 ngày". */
+@Composable
+internal fun expiryContentDescription(status: ExpiryStatus, daysLeft: Int): String =
+    "${stringResource(status.descriptionRes())}, ${expiryLabel(status, daysLeft)}"
 
 @DrawableRes
 internal fun ExpiryStatus.iconRes(): Int = when (this) {
@@ -89,10 +104,10 @@ private fun ExpiryBadgePreview() {
     FridgeWiseTheme {
         Surface {
             Column(Modifier.padding(Dimens.md), verticalArrangement = Arrangement.spacedBy(Dimens.sm)) {
-                ExpiryBadge(ExpiryStatus.FRESH, daysLeft = 10)
-                ExpiryBadge(ExpiryStatus.SOON, daysLeft = 2)
-                ExpiryBadge(ExpiryStatus.TODAY, daysLeft = 0)
-                ExpiryBadge(ExpiryStatus.EXPIRED, daysLeft = -3)
+                ExpiryBadge(ExpiryStatus.FRESH, daysLeft = 10, expiryText = "17/12")
+                ExpiryBadge(ExpiryStatus.SOON, daysLeft = 2, expiryText = "09/12")
+                ExpiryBadge(ExpiryStatus.TODAY, daysLeft = 0, expiryText = "07/12")
+                ExpiryBadge(ExpiryStatus.EXPIRED, daysLeft = -3, expiryText = "04/12")
             }
         }
     }

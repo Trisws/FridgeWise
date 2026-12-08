@@ -12,8 +12,10 @@ object Dimens {
 
     val screenPadding = md
     val minTouchTarget = 48.dp
-    val listRowMinHeight = 72.dp
-    val statusStripeWidth = 4.dp
+    val avatarSize = 40.dp
+    val iconButtonSize = 44.dp
+    val searchHeight = 48.dp
+    val buttonHeight = 52.dp
 
     /** Extra bottom list padding so the FAB never covers the last row. */
     val fabClearance = 88.dp

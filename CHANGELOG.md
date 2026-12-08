@@ -5,6 +5,14 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
 
 ## [Unreleased]
 
+### Changed
+- Redesigned UI based on UX research ([docs/07-redesign-research.md](docs/07-redesign-research.md)): calm off-white/deep-green theme with Be Vietnam Pro font; one summary card with an urgency bar replaces the four counter tiles and the status chip row; the inventory is grouped into Hết hạn / Dùng hôm nay / Sắp hết hạn / Còn tươi with relative times; Fridge/Freezer as a segmented control.
+- Detail screen: status hero card with days left and a shelf-life progress bar; Sửa / Đã dùng hết in a bottom action bar.
+- Add/edit form: fields grouped into cards, Save button pinned at the bottom.
+
+### Added
+- Quick expiry chips (+3 ngày, +1 tuần, +1 tháng) and a quantity stepper (− / +) in the add/edit form.
+
 ## [1.0.1] - 2026-12-08
 
 ### Fixed

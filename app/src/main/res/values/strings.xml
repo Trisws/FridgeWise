@@ -21,9 +21,19 @@
     <string name="summary_today">Dùng hôm nay</string>
     <string name="summary_soon">Sắp hết hạn</string>
     <string name="summary_expired">Hết hạn / cần dọn</string>
+    <string name="summary_total_label">món trong tủ</string>
+    <string name="summary_attention">%1$d cần chú ý</string>
+    <string name="summary_today_short">Hôm nay</string>
+    <string name="summary_expired_short">Đã hết hạn</string>
+    <string name="group_expired">Hết hạn</string>
+    <string name="group_today">Dùng hôm nay</string>
+    <string name="group_soon">Sắp hết hạn</string>
+    <string name="group_fresh">Còn tươi</string>
+    <string name="date_line">%1$s, %2$d tháng %3$d</string>
 
     <!-- Food row -->
     <string name="food_expiry_date">HSD %1$s</string>
+    <string name="food_row_detail">%1$s · %2$s</string>
 
     <!-- Empty states -->
     <string name="empty_fridge_title">Tủ lạnh đang trống</string>
@@ -45,11 +55,6 @@
     <string name="dashboard_title">Tủ lạnh của tôi</string>
     <string name="search_placeholder">Tìm thực phẩm…</string>
     <string name="cd_search">Tìm kiếm</string>
-    <string name="status_filter_all">Mọi trạng thái</string>
-    <string name="status_filter_today">Hôm nay</string>
-    <string name="status_filter_soon">Sắp hết hạn</string>
-    <string name="status_filter_expired">Hết hạn</string>
-    <string name="status_filter_fresh">Còn tốt</string>
     <string name="item_deleted">Đã xoá \"%1$s\"</string>
     <string name="action_undo">Hoàn tác</string>
     <string name="cd_delete_item">Xoá thực phẩm</string>
@@ -73,12 +78,19 @@
     <string name="field_quantity">Số lượng *</string>
     <string name="field_storage">Nơi bảo quản</string>
     <string name="field_unit">Đơn vị</string>
-    <string name="field_purchase_date">Ngày mua</string>
     <string name="field_expiry_date">Hạn sử dụng *</string>
     <string name="field_price">Giá (VND, không bắt buộc)</string>
     <string name="date_placeholder">Chọn ngày</string>
     <string name="cd_pick_date">Chọn ngày</string>
     <string name="action_save">Lưu</string>
+    <string name="action_change">Đổi</string>
+    <string name="purchase_date_line">Ngày mua: %1$s</string>
+    <string name="quick_expiry_3_days">+3 ngày</string>
+    <string name="quick_expiry_1_week">+1 tuần</string>
+    <string name="quick_expiry_1_month">+1 tháng</string>
+    <string name="cd_quantity_decrease">Giảm số lượng</string>
+    <string name="cd_quantity_increase">Tăng số lượng</string>
+    <string name="price_suffix">₫</string>
     <string name="action_ok">OK</string>
     <string name="error_name_required">Vui lòng nhập tên</string>
     <string name="error_quantity_invalid">Số lượng phải lớn hơn 0</string>
@@ -89,13 +101,15 @@
 
     <!-- Food detail / edit -->
     <string name="detail_title">Chi tiết</string>
+    <string name="action_edit">Sửa</string>
+    <string name="action_used_up">Đã dùng hết</string>
+    <string name="detail_days_left_hero">%1$d ngày nữa</string>
+    <string name="detail_shelf_life">Đã qua %1$d%% thời hạn</string>
+    <string name="detail_expiry_hero">HSD %1$s</string>
     <string name="form_title_edit">Sửa thực phẩm</string>
-    <string name="cd_edit">Sửa</string>
-    <string name="cd_delete">Xoá</string>
     <string name="detail_quantity">Số lượng</string>
     <string name="detail_purchase_date">Ngày mua</string>
     <string name="detail_expiry_date">Hạn sử dụng</string>
-    <string name="detail_days_left">Còn lại</string>
     <string name="detail_storage">Nơi bảo quản</string>
     <string name="detail_price">Giá</string>
     <string name="detail_no_price">Không có</string>

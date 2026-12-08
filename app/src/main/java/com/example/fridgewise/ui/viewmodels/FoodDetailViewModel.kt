@@ -25,6 +25,7 @@ import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import java.time.Clock
 import java.time.LocalDate
+import java.time.temporal.ChronoUnit
 
 sealed interface FoodDetailUiState {
     data object Loading : FoodDetailUiState
@@ -34,7 +35,20 @@ sealed interface FoodDetailUiState {
         val item: FoodItem,
         val status: ExpiryStatus,
         val daysLeft: Int,
+        /** Share of the shelf life already used, 0..1 (purchase date to expiry date). */
+        val shelfLifeProgress: Float,
     ) : FoodDetailUiState
+}
+
+/**
+ * (today - purchase) / (expiry - purchase), clamped to 0..1. When purchase and expiry are the same day
+ * the shelf life is zero days: 0 before that day, 1 from then on.
+ */
+fun shelfLifeProgress(purchase: LocalDate, expiry: LocalDate, today: LocalDate): Float {
+    val total = ChronoUnit.DAYS.between(purchase, expiry)
+    if (total <= 0) return if (today.isBefore(expiry)) 0f else 1f
+    val elapsed = ChronoUnit.DAYS.between(purchase, today)
+    return (elapsed.toFloat() / total).coerceIn(0f, 1f)
 }
 
 sealed interface FoodDetailEvent {
@@ -61,6 +75,7 @@ class FoodDetailViewModel(
                         item = item,
                         status = ExpiryCalculator.status(item.expiryDate, today),
                         daysLeft = ExpiryCalculator.daysLeft(item.expiryDate, today),
+                        shelfLifeProgress = shelfLifeProgress(item.purchaseDate, item.expiryDate, today),
                     )
                 }
                 isDeleted -> FoodDetailUiState.Loading

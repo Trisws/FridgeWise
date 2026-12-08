@@ -124,7 +124,7 @@ class AddFoodFlowTest {
         compose.onAllNodes(dayCellMatcher)[LocalDate.now().dayOfMonth - 1].performClick()
         compose.onNodeWithText(str(R.string.action_ok)).performClick()
 
-        compose.onNodeWithText(str(R.string.action_save)).performScrollTo().performClick()
+        compose.onNodeWithText(str(R.string.action_save)).performClick()
 
         compose.waitUntilAtLeastOneExists(hasText("Sữa tươi"), 10_000)
         compose.onNodeWithText(str(R.string.empty_fridge_title)).assertDoesNotExist()
