@@ -79,3 +79,15 @@ Lessons:
 Notes:
 - The release job reuses the debug APK from the `build` job: there is no signing keystore and secrets must not live in source, so the asset is installable for a demo but not a Play Store build.
 - Release notes are cut from the matching `CHANGELOG.md` section, so the changelog stays the single source.
+
+## Phase 9 – Bug fix v1.0.1
+
+| Step | Agent / skill | Key prompt | Output | Human checkpoint |
+|------|---------------|-----------|--------|------------------|
+| Bug report | Lead (Sonnet 5.5) | "Pick one realistic bug, do not invent one" – took Q34 from the manual QA | Issue #13 | Human chose Q34 over Q7 |
+| Fix + regression test | Lead (Sonnet 5.5) | "Check and fix" | `ProvideVietnameseLocale`, explicit Vietnamese `DatePickerState`, `AddFoodFlowTest.datePicker_isVietnamese_whateverTheDeviceLanguage` | Human allowed emulator use |
+
+Lessons:
+- Several attempts failed before the cause was found, each fixing only part of it: (1) a Compose locale provider is ignored because the dialog window re-provides the device locale; (2) Material 3 reads `LocalResources`, not only `LocalContext`; (3) the calendar locale lives in `DatePickerState`, and `rememberDatePickerState` has no locale parameter, so the public `DatePickerState(locale, ...)` factory is needed. Logging the locale at each layer found it faster than reasoning.
+- The regression test first failed on the old code for the right reason, then passed (27 instrumented tests, 120 unit tests, lint and assembleDebug all green).
+- Review (Opus) caught that `remember` would lose the user's pick on rotation, and that two assertions of the first regression test could not fail (month name depends on today's date; weekday headers are narrow text): the state is now saved with a `listSaver`, and the test checks weekday content descriptions and every English month name instead, and skips itself on a Vietnamese device.

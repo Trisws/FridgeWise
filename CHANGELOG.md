@@ -5,6 +5,11 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
 
 ## [Unreleased]
 
+## [1.0.1] - 2026-12-08
+
+### Fixed
+- The expiry-date picker is now fully Vietnamese (title, weekday and month names) on devices set to another language (#13).
+
 ## [1.0.0] - 2026-12-08
 
 First release of FridgeWise Lite: a small offline Android app that tracks household fridge food and expiry dates.
@@ -21,5 +26,6 @@ First release of FridgeWise Lite: a small offline Android app that tracks househ
 - The Material 3 date picker follows the device language, so it is English on a non-Vietnamese device.
 - Recipe suggestions (US-5, #5) are not part of this release.
 
-[Unreleased]: https://github.com/Trisws/TaskMate/compare/v1.0.0...HEAD
+[Unreleased]: https://github.com/Trisws/TaskMate/compare/v1.0.1...HEAD
+[1.0.1]: https://github.com/Trisws/TaskMate/compare/v1.0.0...v1.0.1
 [1.0.0]: https://github.com/Trisws/TaskMate/releases/tag/v1.0.0

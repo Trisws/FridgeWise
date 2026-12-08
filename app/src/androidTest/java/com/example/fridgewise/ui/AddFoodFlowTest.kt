@@ -2,6 +2,8 @@ package com.example.fridgewise.ui
 
 import android.content.Context
 import androidx.compose.ui.test.ExperimentalTestApi
+import androidx.compose.ui.test.assertCountEquals
+import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.test.hasSetTextAction
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.v2.createEmptyComposeRule
@@ -35,6 +37,10 @@ import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
 import java.time.LocalDate
+import org.junit.Assume.assumeFalse
+import java.util.Locale
+import java.time.format.TextStyle
+import java.time.Month
 
 /** Phase 7 AC: add food -> appears in dashboard, counters update. Uses the real app container, DB cleared around each test. */
 @OptIn(ExperimentalTestApi::class)
@@ -123,6 +129,29 @@ class AddFoodFlowTest {
         compose.waitUntilAtLeastOneExists(hasText("Sữa tươi"), 10_000)
         compose.onNodeWithText(str(R.string.empty_fridge_title)).assertDoesNotExist()
         assertCounters(inStock = 1, today = 1, soon = 0, expired = 0)
+    }
+
+    @Test
+    fun datePicker_isVietnamese_whateverTheDeviceLanguage() {
+        // Regression test for #13: the Material 3 picker followed the device language (English on en-US).
+        // On a Vietnamese device it would pass without the fix, so it only means something elsewhere.
+        assumeFalse(Locale.getDefault().language == "vi")
+        launch()
+        compose.onAllNodesWithText(str(R.string.action_add_food))[0].performClick()
+        compose.waitUntilAtLeastOneExists(hasText(str(R.string.field_expiry_date)), 5_000)
+        compose.onNode(hasText(str(R.string.field_expiry_date))).performScrollTo().performClick()
+        compose.waitUntilAtLeastOneExists(hasText(str(R.string.action_ok)), 5_000)
+
+        // Labels come from resources.
+        compose.onNodeWithText("Ngày đã chọn").assertExists()
+        compose.onAllNodesWithText("Select date").assertCountEquals(0)
+        // Weekday and month names come from the state's calendar locale (independent of today's date).
+        compose.onAllNodes(hasContentDescription("Chủ Nhật", ignoreCase = true)).assertCountEquals(1)
+        compose.onAllNodes(hasContentDescription("Sunday", ignoreCase = true)).assertCountEquals(0)
+        Month.entries.forEach { month ->
+            val english = month.getDisplayName(TextStyle.FULL, Locale.US)
+            compose.onAllNodesWithText(english, substring = true).assertCountEquals(0)
+        }
     }
 
     @Test

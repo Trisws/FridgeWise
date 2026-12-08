@@ -22,7 +22,10 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Button
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.DatePicker
+import androidx.compose.material3.DatePickerDefaults
 import androidx.compose.material3.DatePickerDialog
+import androidx.compose.material3.DatePickerState
+import androidx.compose.material3.DisplayMode
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExposedDropdownMenuAnchorType
@@ -41,7 +44,6 @@ import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
-import androidx.compose.material3.rememberDatePickerState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -60,6 +62,8 @@ import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.runtime.saveable.Saver
+import androidx.compose.runtime.saveable.listSaver
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.text.input.KeyboardType
@@ -70,6 +74,8 @@ import com.example.fridgewise.R
 import com.example.fridgewise.data.model.FoodUnit
 import com.example.fridgewise.data.model.StorageLocation
 import com.example.fridgewise.ui.components.EmptyState
+import com.example.fridgewise.ui.components.ProvideVietnameseLocale
+import com.example.fridgewise.ui.components.VIETNAMESE_LOCALE
 import com.example.fridgewise.ui.components.formatDate
 import com.example.fridgewise.ui.components.iconRes
 import com.example.fridgewise.ui.components.labelRes
@@ -363,9 +369,13 @@ private fun DateField(
     }
 
     if (showPicker) {
-        val pickerState = rememberDatePickerState(
-            initialSelectedDateMillis = date?.atStartOfDay(ZoneOffset.UTC)?.toInstant()?.toEpochMilli(),
-        )
+        val pickerState = rememberSaveable(saver = vietnameseDatePickerStateSaver()) {
+            vietnameseDatePickerState(
+                selectedDateMillis = date?.atStartOfDay(ZoneOffset.UTC)?.toInstant()?.toEpochMilli(),
+                displayedMonthMillis = null,
+                inputMode = false,
+            )
+        }
         DatePickerDialog(
             onDismissRequest = { showPicker = false },
             confirmButton = {
@@ -382,10 +392,37 @@ private fun DateField(
                 TextButton(onClick = { showPicker = false }) { Text(stringResource(R.string.action_cancel)) }
             },
         ) {
-            DatePicker(state = pickerState)
+            // A dialog is a separate window and re-provides the device locale, so the picker needs
+            // the provider itself; its calendar locale comes from the state (see below).
+            ProvideVietnameseLocale { DatePicker(state = pickerState) }
         }
     }
 }
+
+// `rememberDatePickerState` has no locale parameter and takes the device's, so the state is built
+// with the public factory instead and saved by hand to survive rotation and process death.
+private fun vietnameseDatePickerState(
+    selectedDateMillis: Long?,
+    displayedMonthMillis: Long?,
+    inputMode: Boolean,
+) = DatePickerState(
+    locale = VIETNAMESE_LOCALE,
+    initialSelectedDateMillis = selectedDateMillis,
+    initialDisplayedMonthMillis = displayedMonthMillis,
+    yearRange = DatePickerDefaults.YearRange,
+    initialDisplayMode = if (inputMode) DisplayMode.Input else DisplayMode.Picker,
+)
+
+private fun vietnameseDatePickerStateSaver(): Saver<DatePickerState, Any> = listSaver(
+    save = { listOf(it.selectedDateMillis, it.displayedMonthMillis, it.displayMode == DisplayMode.Input) },
+    restore = {
+        vietnameseDatePickerState(
+            selectedDateMillis = it[0] as Long?,
+            displayedMonthMillis = it[1] as Long?,
+            inputMode = it[2] as Boolean,
+        )
+    },
+)
 
 @StringRes
 private fun FormError.messageRes(): Int = when (this) {
