@@ -1,5 +1,6 @@
 package com.example.fridgewise.ui.viewmodels
 
+import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.ViewModelProvider.AndroidViewModelFactory.Companion.APPLICATION_KEY
 import androidx.lifecycle.createSavedStateHandle
@@ -72,6 +73,8 @@ class FoodFormViewModel(
     private val repository: FoodRepository,
     private val clock: Clock,
     private val itemId: Long? = null,
+    /** New-item mode only: optional pre-fill args (name, qty, unit, expiry, storage) from the assistant. */
+    prefill: SavedStateHandle? = null,
 ) : ViewModel() {
 
     private val _uiState = MutableStateFlow(
@@ -87,7 +90,22 @@ class FoodFormViewModel(
     private var original: FoodItem? = null
 
     init {
-        if (itemId != null) loadItem(itemId)
+        if (itemId != null) loadItem(itemId) else if (prefill != null) applyPrefill(prefill)
+    }
+
+    private fun applyPrefill(args: SavedStateHandle) {
+        val name = args.get<String>(ARG_NAME)?.takeIf { it.isNotBlank() } ?: return
+        _uiState.update { state ->
+            state.copy(
+                name = name,
+                quantityText = args.get<String>(ARG_QTY)?.toDoubleOrNull()?.takeIf { it > 0 }?.let(::quantityToText)
+                    ?: state.quantityText,
+                unit = args.get<String>(ARG_UNIT)?.let { v -> FoodUnit.entries.firstOrNull { it.name == v } } ?: state.unit,
+                expiryDate = args.get<String>(ARG_EXPIRY)?.let { runCatching { LocalDate.parse(it) }.getOrNull() },
+                storage = args.get<String>(ARG_STORAGE)?.let { v -> StorageLocation.entries.firstOrNull { it.name == v } }
+                    ?: state.storage,
+            )
+        }
     }
 
     private fun loadItem(id: Long) {
@@ -200,6 +218,12 @@ class FoodFormViewModel(
     )
 
     companion object {
+        const val ARG_NAME = "name"
+        const val ARG_QTY = "qty"
+        const val ARG_UNIT = "unit"
+        const val ARG_EXPIRY = "expiry"
+        const val ARG_STORAGE = "storage"
+
         /** 1.0 -> "1", 0.5 -> "0,5": passes [FoodFormValidator.parseQuantity]. */
         private fun quantityToText(quantity: Double): String =
             DecimalFormat("0.##", DecimalFormatSymbols(Locale.forLanguageTag("vi-VN"))).format(quantity)
@@ -207,10 +231,12 @@ class FoodFormViewModel(
         val Factory = viewModelFactory {
             initializer {
                 val app = this[APPLICATION_KEY] as FridgeWiseApplication
+                val handle = createSavedStateHandle()
                 FoodFormViewModel(
                     app.container.foodRepository,
                     app.container.clock,
-                    createSavedStateHandle().get<Long>("id"),
+                    handle.get<Long>("id"),
+                    handle,
                 )
             }
         }

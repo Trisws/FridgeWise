@@ -11,14 +11,30 @@ import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
 import androidx.navigation.navArgument
+import com.example.fridgewise.assistant.ParsedItem
+import com.example.fridgewise.ui.screens.assistant.AssistantScreen
 import com.example.fridgewise.ui.screens.detail.FoodDetailScreen
 import com.example.fridgewise.ui.screens.dashboard.DashboardScreen
 import com.example.fridgewise.ui.screens.form.FoodFormScreen
 import com.example.fridgewise.ui.screens.settings.SettingsScreen
+import com.example.fridgewise.ui.viewmodels.FoodFormViewModel
 
 private object Routes {
     const val DASHBOARD = "dashboard"
     const val FOOD_NEW = "food/new"
+    const val ASSISTANT = "assistant"
+
+    /** FOOD_NEW with optional pre-fill args (assistant "add item"). */
+    val FOOD_NEW_PATTERN = "$FOOD_NEW?${FoodFormViewModel.ARG_NAME}={${FoodFormViewModel.ARG_NAME}}" +
+        "&${FoodFormViewModel.ARG_QTY}={${FoodFormViewModel.ARG_QTY}}" +
+        "&${FoodFormViewModel.ARG_UNIT}={${FoodFormViewModel.ARG_UNIT}}" +
+        "&${FoodFormViewModel.ARG_EXPIRY}={${FoodFormViewModel.ARG_EXPIRY}}" +
+        "&${FoodFormViewModel.ARG_STORAGE}={${FoodFormViewModel.ARG_STORAGE}}"
+
+    fun newPrefilled(item: ParsedItem): String = prefilledAddFormRoute(
+        FOOD_NEW, item, FoodFormViewModel.ARG_NAME, FoodFormViewModel.ARG_QTY, FoodFormViewModel.ARG_UNIT,
+        FoodFormViewModel.ARG_EXPIRY, FoodFormViewModel.ARG_STORAGE,
+    )
     const val FOOD_DETAIL = "food/{id}"
     const val FOOD_EDIT = "food/{id}/edit"
     const val SETTINGS = "settings"
@@ -43,12 +59,35 @@ fun FridgeWiseNavHost(modifier: Modifier = Modifier) {
                 onSettingsClick = dropUnlessResumed {
                     navController.navigate(Routes.SETTINGS) { launchSingleTop = true }
                 },
+                onAssistantClick = dropUnlessResumed {
+                    navController.navigate(Routes.ASSISTANT) { launchSingleTop = true }
+                },
             )
         }
         composable(Routes.SETTINGS) {
             SettingsScreen(onBack = dropUnlessResumed { navController.popBackStack() })
         }
-        composable(Routes.FOOD_NEW) { entry ->
+        composable(Routes.ASSISTANT) {
+            AssistantScreen(
+                onBack = dropUnlessResumed { navController.popBackStack() },
+                onOpenAddForm = dropUnlessResumed1 { item: ParsedItem ->
+                    navController.navigate(Routes.newPrefilled(item)) { launchSingleTop = true }
+                },
+            )
+        }
+        composable(
+            route = Routes.FOOD_NEW_PATTERN,
+            arguments = listOf(
+                FoodFormViewModel.ARG_NAME, FoodFormViewModel.ARG_QTY, FoodFormViewModel.ARG_UNIT,
+                FoodFormViewModel.ARG_EXPIRY, FoodFormViewModel.ARG_STORAGE,
+            ).map { key ->
+                navArgument(key) {
+                    type = NavType.StringType
+                    nullable = true
+                    defaultValue = null
+                }
+            },
+        ) { entry ->
             FoodFormScreen(
                 onBack = dropUnlessResumed { navController.popBackStack() },
                 onSaved = { entry.popIfResumed() },

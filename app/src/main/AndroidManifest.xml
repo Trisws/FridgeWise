@@ -3,6 +3,8 @@
     xmlns:tools="http://schemas.android.com/tools">
 
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
+    <!-- Only the assistant (Gemini via Firebase AI Logic) uses the network; the rest of the app works offline. -->
+    <uses-permission android:name="android.permission.INTERNET" />
 
     <application
         android:name=".di.FridgeWiseApplication"

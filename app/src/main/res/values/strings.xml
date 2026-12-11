@@ -131,4 +131,20 @@
     <string name="reminder_line_days">• %1$s – còn %2$d ngày</string>
     <string name="reminder_more">+%1$d món khác</string>
     <string name="reminder_names_separator">", "</string>
+
+    <!-- Assistant -->
+    <string name="assistant_title">Trợ lý Tủ lạnh</string>
+    <string name="cd_assistant">Trợ lý</string>
+    <string name="assistant_privacy_note">Câu hỏi và tên món được gửi tới Gemini để trả lời.</string>
+    <string name="assistant_intro">Hỏi mình về món ăn từ thực phẩm sắp hết hạn, xem hạn dùng, thêm món bằng một câu hoặc mẹo bảo quản.</string>
+    <string name="assistant_input_hint">Nhập câu hỏi…</string>
+    <string name="cd_assistant_send">Gửi</string>
+    <string name="assistant_offline_label">Chế độ offline</string>
+    <string name="assistant_typing">Trợ lý đang trả lời…</string>
+    <string name="assistant_chip_cook">Tối nay nấu gì?</string>
+    <string name="assistant_chip_expiring">Món nào sắp hết hạn?</string>
+    <string name="assistant_open_form">Mở form</string>
+    <string name="assistant_chip_add">Mua 2 hộp sữa chua, hạn 20/12</string>
+    <string name="cd_message_from_user">Bạn: %1$s</string>
+    <string name="cd_message_from_assistant">Trợ lý: %1$s</string>
 </resources>

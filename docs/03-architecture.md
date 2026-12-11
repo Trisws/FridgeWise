@@ -130,7 +130,22 @@ object ExpiryCalculator {
 | Background work | `androidx.work:work-runtime-ktx` (required by US-4) |
 | Tests | JUnit 4, `kotlinx-coroutines-test`, `androidx.test.ext:junit`, `room-testing`, `work-testing`, `compose ui-test-junit4` |
 
+Assistant (v1.2, approved by the human on 2026-12-12): Firebase BoM 35.3.0 with `firebase-ai` and App Check (`firebase-appcheck-playintegrity`, debug-only `firebase-appcheck-debug`). No google-services plugin: `di/FirebaseSetup` initialises Firebase from `BuildConfig` values read from `local.properties` or CI env.
+
 Settings use plain `SharedPreferences` (no DataStore) to avoid a new library – see ADR-002.
+
+## 5a. Assistant (`assistant/`)
+
+```
+AssistantScreen → AssistantViewModel → AssistantService ─┬─ primary: GeminiAssistantModel (only when Firebase is configured)
+                                                         ├─ fallback: RuleBasedAssistantModel (offline)
+                                                         ├─ FoodRepository (read only)
+                                                         └─ OutputGuard (model text only)
+```
+- Closed intents: RECIPE, INVENTORY_QUERY, ADD_ITEM, STORAGE_TIP, APP_HELP, OUT_OF_SCOPE. Out-of-scope and inventory answers are fixed text written in code.
+- Only item name, quantity, unit and days left leave the device. The model never writes to Room: ADD_ITEM navigates to `food/new?name=…` and the form view model pre-fills from `SavedStateHandle`.
+- A cloud failure (timeout 15 s, quota, network, setup error) falls back to the rule engine for that message, and QUOTA/OFFLINE pause the cloud model for 60 s. Replies from the rule engine are marked "Chế độ offline".
+- Recipe replies must name an inventory item and pass `OutputGuard` (length, Vietnamese, no "expired food is fine", no echoed injection), otherwise the rule engine writes the reply.
 
 ## 6. Error handling
 
