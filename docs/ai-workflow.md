@@ -124,9 +124,12 @@ Lessons:
 | Free API + Gemini smoke test | Lead (Opus 5.5), web search, `run_spike.py --quick` on the Gemini free tier | "I want it free"; "Try Gemini free"; "run fewer cases" | [08 free options](08-assistant-agent-research.md), [09 follow-up](09-assistant-model-spike.md) | ⏸ Human created the AI Studio key |
 | Integration plan | Lead (Opus 5.5) | "Once confirmed it works, plan and propose how to integrate the agent into the app" | [10-assistant-plan.md](10-assistant-plan.md) | ⏸ Human approves libraries, INTERNET permission, scope |
 | Build + review | Coder (Sonnet) → Reviewer (Opus, 2 cycles) → Lead fix | "Approve, build it" | `assistant/`, `AssistantScreen`, pre-filled add form, 225 unit tests | ⏸ Human approved Firebase libraries + INTERNET; Firebase project still to be created |
+| Firebase setup + device test | Lead (Opus 5.5), built-in browser, adb/uiautomator | "Do it for me"; "whatever you can do, just do it, don't ask me" | Firebase on the existing Cloud project, Android app registered, `local.properties` (not committed), Gemini checked on the emulator | ⏸ Human signed in, accepted the Gemini API and Cloud terms, added the App Check debug token |
+| Release | Lead (Opus 5.5) | "Do the rest instead of listing it" | PR #19 merged, v1.2.0 | ⏸ Human asked for the merge and release |
 
 Lessons (Phase 12):
 - Measuring beat reading model cards: Qwen3.5-0.8B looked best on paper (newest, fastest, tool calling) and was the worst router in practice.
 - The first review fix over-corrected: making the "expired food is safe" check stricter to stop false alarms let real unsafe phrasings through, and a later self-check found that "đừng" and "dùng" become the same word once diacritics are stripped. Safety filters need must-reject and must-keep test lists together.
+- Consoles block agents at terms and secrets: the agent could create projects and read IDs, but accepting terms, revealing some keys and registering tokens stayed with the human. Plan those clicks as human checkpoints.
 - Free tiers limit the test, not the model: Flash hit HTTP 429 in one short run, so the spike ran a 27-case subset and Flash-Lite is the model to plan around.
 - A first batch silently produced garbage after the server swapped models on the GPU; checking raw outputs, not only the summary, caught it. One model per server process fixed it.

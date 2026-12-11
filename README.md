@@ -2,7 +2,7 @@
 
 A small, offline Android app that tracks the food in your fridge and tells you before it expires. UI in Vietnamese. Built as the demo for the seminar "AI/Agents + SDLC for Mobile Dev": every phase of a real mobile SDLC was driven by AI agents with human checkpoints.
 
-**Latest release:** [v1.1.0](https://github.com/Trisws/FridgeWise/releases/tag/v1.1.0) (APK attached; debug-signed, for demo use).
+**Latest release:** [v1.2.0](https://github.com/Trisws/FridgeWise/releases/tag/v1.2.0) (APK attached; debug-signed, for demo use).
 
 ## Relation to the full FridgeWise proposal
 FridgeWise Lite is one slice of the larger FridgeWise course project (household food tracking, shopping and recipe ideas). Lite covers only inventory and expiry reminders, fully offline, with no account and no network. Recipe suggestions (US-5) are planned for v1.1. Scope and cuts are explained in [docs/00-product-brief.md](docs/00-product-brief.md).
@@ -46,6 +46,7 @@ Stack: Kotlin, Jetpack Compose (Material 3), MVVM with StateFlow, Coroutines and
 | 9. Maintenance | Lead agent, `sdlc-reviewer` (Opus) | Bug [#13](https://github.com/Trisws/FridgeWise/issues/13), fix PR [#14](https://github.com/Trisws/FridgeWise/pull/14), [v1.1.0](https://github.com/Trisws/FridgeWise/releases/tag/v1.1.0) | ⏸ Human chose the bug and approved the `v1.0.1` tag |
 | 10. Retrospective | Lead agent | [Retrospective](docs/06-retrospective.md) | – |
 | 11. Redesign | Lead agent (UX research, mockups), `sdlc-coder` (Sonnet), `sdlc-reviewer` (Opus) | [Redesign research and spec](docs/07-redesign-research.md), mockup canvas, PR [#17](https://github.com/Trisws/FridgeWise/pull/17), [v1.1.0](https://github.com/Trisws/FridgeWise/releases/tag/v1.1.0) | ⏸ Human asked for research first, then approved D1–D10 and the `v1.1.0` tag |
+| 12. In-app AI assistant | Lead agent (research, model spike, Firebase setup), `sdlc-coder` (Sonnet), `sdlc-reviewer` (Opus) | [Agent research](docs/08-assistant-agent-research.md), [model spike](docs/09-assistant-model-spike.md), [plan](docs/10-assistant-plan.md), PR [#19](https://github.com/Trisws/FridgeWise/pull/19), [v1.2.0](https://github.com/Trisws/FridgeWise/releases/tag/v1.2.0) | ⏸ Human chose the free Gemini option, approved the plan and the `v1.2.0` tag |
 
 The full log of prompts, agents and lessons per phase is in [docs/ai-workflow.md](docs/ai-workflow.md). Rules for any agent working here are in [AGENTS.md](AGENTS.md).
 

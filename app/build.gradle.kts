@@ -24,8 +24,8 @@ android {
         applicationId = "com.example.fridgewise"
         minSdk = 26
         targetSdk = 37
-        versionCode = 3
-        versionName = "1.1.0"
+        versionCode = 4
+        versionName = "1.2.0"
 
         buildConfigField("String", "FIREBASE_API_KEY", "\"${firebaseValue("firebase.apiKey", "FIREBASE_API_KEY")}\"")
         buildConfigField("String", "FIREBASE_APP_ID", "\"${firebaseValue("firebase.appId", "FIREBASE_APP_ID")}\"")
