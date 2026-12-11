@@ -5,12 +5,17 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
 
 ## [Unreleased]
 
+## [1.2.0] - 2026-12-12
+
 ### Added
 - "Trợ lý Tủ lạnh" in-app assistant (dashboard → Trợ lý): dish ideas from food that expires first, questions about the inventory, adding an item from one sentence (opens the add form pre-filled; the user still taps Lưu), and storage tips. Anything else gets a fixed refusal ([docs/10-assistant-plan.md](docs/10-assistant-plan.md)).
-- Gemini Flash-Lite through Firebase AI Logic (free tier, App Check) when Firebase is configured in `local.properties`; a rule-based offline engine otherwise, and as fallback when offline or over quota.
+- Gemini Flash-Lite through Firebase AI Logic (free tier, App Check) when Firebase is configured in `local.properties`; a rule-based offline engine otherwise, and as fallback when offline or over quota (#19).
 
 ### Changed
 - The app now has the `INTERNET` permission, used only by the assistant. Everything else still works offline.
+
+### Known issues
+- The APK attached to this release is built by CI without Firebase config, so its assistant runs in offline mode. The Gemini path works in a local debug build with `firebase.*` in `local.properties` and a registered App Check debug token.
 
 ## [1.1.0] - 2026-12-08
 
@@ -43,7 +48,8 @@ First release of FridgeWise Lite: a small offline Android app that tracks househ
 - The Material 3 date picker follows the device language, so it is English on a non-Vietnamese device.
 - Recipe suggestions (US-5, #5) are not part of this release.
 
-[Unreleased]: https://github.com/Trisws/FridgeWise/compare/v1.1.0...HEAD
+[Unreleased]: https://github.com/Trisws/FridgeWise/compare/v1.2.0...HEAD
+[1.2.0]: https://github.com/Trisws/FridgeWise/compare/v1.1.0...v1.2.0
 [1.1.0]: https://github.com/Trisws/FridgeWise/compare/v1.0.1...v1.1.0
 [1.0.1]: https://github.com/Trisws/FridgeWise/compare/v1.0.0...v1.0.1
 [1.0.0]: https://github.com/Trisws/FridgeWise/releases/tag/v1.0.0

@@ -1,6 +1,6 @@
 # 10 – Plan: "Trợ lý Tủ lạnh" (in-app assistant) for FridgeWise Lite v1.2
 
-Status: **approved 2026-12-12 ("Approve, build it"); implemented on `feature/assistant`.** Still open: the human creates the Firebase project and App Check debug token (Gemini path not yet run on a device), full 80-case eval on the real model, Compose UI tests, `org.json` parsing tests.
+Status: **approved 2026-12-12 ("Approve, build it"); merged in #19, released in v1.2.0.** Firebase project set up 2026-12-12 (Gemini Developer API, Spark plan, no billing); the Gemini path was checked on the emulator with a registered App Check debug token (recipe, storage tip, add-by-sentence, refusals). Still open: full 80-case eval on the real model, Compose UI tests, `org.json` parsing tests.
 Inputs: [08-assistant-agent-research.md](08-assistant-agent-research.md) (ideas, guardrails), [09-assistant-model-spike.md](09-assistant-model-spike.md) (Gemini Flash-Lite free tier passed the 27-case smoke test).
 
 ## 1. Idea
