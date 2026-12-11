@@ -5,6 +5,13 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
 
 ## [Unreleased]
 
+### Added
+- "Trợ lý Tủ lạnh" in-app assistant (dashboard → Trợ lý): dish ideas from food that expires first, questions about the inventory, adding an item from one sentence (opens the add form pre-filled; the user still taps Lưu), and storage tips. Anything else gets a fixed refusal ([docs/10-assistant-plan.md](docs/10-assistant-plan.md)).
+- Gemini Flash-Lite through Firebase AI Logic (free tier, App Check) when Firebase is configured in `local.properties`; a rule-based offline engine otherwise, and as fallback when offline or over quota.
+
+### Changed
+- The app now has the `INTERNET` permission, used only by the assistant. Everything else still works offline.
+
 ## [1.1.0] - 2026-12-08
 
 ### Changed

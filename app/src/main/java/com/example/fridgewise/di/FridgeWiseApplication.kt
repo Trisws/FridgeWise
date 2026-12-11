@@ -16,7 +16,7 @@ class FridgeWiseApplication : Application(), Configuration.Provider {
 
     override fun onCreate() {
         super.onCreate()
-        container = DefaultAppContainer(this)
+        container = DefaultAppContainer(this, cloudAssistantEnabled = FirebaseSetup.init(this))
         container.reminderScheduler.sync(container.settingsRepository.remindersEnabled.value) // AC 4.1
     }
 }

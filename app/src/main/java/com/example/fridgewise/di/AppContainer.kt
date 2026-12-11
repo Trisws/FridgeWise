@@ -2,6 +2,9 @@ package com.example.fridgewise.di
 
 import android.content.Context
 import androidx.work.WorkManager
+import com.example.fridgewise.assistant.AssistantService
+import com.example.fridgewise.assistant.GeminiAssistantModel
+import com.example.fridgewise.assistant.RuleBasedAssistantModel
 import com.example.fridgewise.data.db.AppDatabase
 import com.example.fridgewise.data.repository.FoodRepository
 import com.example.fridgewise.data.repository.RoomFoodRepository
@@ -20,9 +23,11 @@ interface AppContainer {
     val settingsRepository: SettingsRepository
     val reminderNotifier: ReminderNotifier
     val reminderScheduler: ReminderScheduler
+    val assistantService: AssistantService
 }
 
-class DefaultAppContainer(context: Context) : AppContainer {
+/** [cloudAssistantEnabled]: Firebase was initialised, so the Gemini model may be used (else rule-based only). */
+class DefaultAppContainer(context: Context, private val cloudAssistantEnabled: Boolean = false) : AppContainer {
     private val appContext = context.applicationContext
     private val database: AppDatabase by lazy { AppDatabase.build(appContext) }
 
@@ -34,5 +39,14 @@ class DefaultAppContainer(context: Context) : AppContainer {
     // Lazy: WorkManager must only be initialised after FridgeWiseApplication has created this container.
     override val reminderScheduler: ReminderScheduler by lazy {
         WorkManagerReminderScheduler(WorkManager.getInstance(appContext))
+    }
+
+    override val assistantService: AssistantService by lazy {
+        AssistantService(
+            repository = foodRepository,
+            clock = clock,
+            primary = if (cloudAssistantEnabled) GeminiAssistantModel() else null,
+            fallback = RuleBasedAssistantModel(),
+        )
     }
 }

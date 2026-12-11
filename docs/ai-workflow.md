@@ -114,3 +114,19 @@ Lessons:
 - Screenshots caught two bugs the tests could not: a truncated label ("Dùng hôm" on a narrow tile) and a dark-mode summary card whose green "fresh" bar segment matched the card colour.
 - Restarting the emulator wiped the seeded data; seeding the Room file through `run-as` is quicker than typing items through the UI.
 - Review (Opus) measured what screenshots could not: the selected summary count fell to 3.9:1 contrast (selection is now a 2 dp outline on the same fill), and the storage segments were 40 dp touch targets (now 48 dp). It also found that a chip can light up in edit mode when the saved date happens to equal today + N; that is kept on purpose, because the chip describes the date and a test covers it.
+
+## Phase 12 – In-app assistant agent (research)
+
+| Step | Agent / skill | Key prompt | Output | Human checkpoint |
+|------|---------------|-----------|--------|------------------|
+| Research + proposal | Lead (Opus 5.5), web search, installed skills (`litert-lm`, `ml-kit-genai-prompt-api`, `mlkit-agent-api`, `appfunctions`) | "Look online and propose ideas for an agent inside the app; check which skills are needed to build it, and how to stop it answering questions outside its scope" | [08-assistant-agent-research.md](08-assistant-agent-research.md) | ⏸ Human decides: offline vs online engine, devices, first-version jobs, guardrail skill |
+| Model spike | Lead (Opus 5.5), LiteRT-LM CLI on the dev laptop | "Run both models"; then "app plus model must stay under 500 MB; look beyond Qwen" | [09-assistant-model-spike.md](09-assistant-model-spike.md), `tools/spike/assistant/` (cases, runner, raw results) | ⏸ Human set the 500 MB budget and the API fallback |
+| Free API + Gemini smoke test | Lead (Opus 5.5), web search, `run_spike.py --quick` on the Gemini free tier | "I want it free"; "Try Gemini free"; "run fewer cases" | [08 free options](08-assistant-agent-research.md), [09 follow-up](09-assistant-model-spike.md) | ⏸ Human created the AI Studio key |
+| Integration plan | Lead (Opus 5.5) | "Once confirmed it works, plan and propose how to integrate the agent into the app" | [10-assistant-plan.md](10-assistant-plan.md) | ⏸ Human approves libraries, INTERNET permission, scope |
+| Build + review | Coder (Sonnet) → Reviewer (Opus, 2 cycles) → Lead fix | "Approve, build it" | `assistant/`, `AssistantScreen`, pre-filled add form, 225 unit tests | ⏸ Human approved Firebase libraries + INTERNET; Firebase project still to be created |
+
+Lessons (Phase 12):
+- Measuring beat reading model cards: Qwen3.5-0.8B looked best on paper (newest, fastest, tool calling) and was the worst router in practice.
+- The first review fix over-corrected: making the "expired food is safe" check stricter to stop false alarms let real unsafe phrasings through, and a later self-check found that "đừng" and "dùng" become the same word once diacritics are stripped. Safety filters need must-reject and must-keep test lists together.
+- Free tiers limit the test, not the model: Flash hit HTTP 429 in one short run, so the spike ran a 27-case subset and Flash-Lite is the model to plan around.
+- A first batch silently produced garbage after the server swapped models on the GPU; checking raw outputs, not only the summary, caught it. One model per server process fixed it.

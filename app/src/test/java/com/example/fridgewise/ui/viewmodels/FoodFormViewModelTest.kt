@@ -1,5 +1,6 @@
 package com.example.fridgewise.ui.viewmodels
 
+import androidx.lifecycle.SavedStateHandle
 import com.example.fridgewise.data.model.FoodItem
 import com.example.fridgewise.data.model.FoodUnit
 import com.example.fridgewise.data.model.StorageLocation
@@ -319,5 +320,33 @@ class FoodFormViewModelTest {
         assertFalse(s.isLoading)
         assertEquals("Thịt bò", s.name)
         assertEquals("0,5", s.quantityText)
+    }
+
+    @Test
+    fun `prefill args fill the new item form`() {
+        val handle = SavedStateHandle(
+            mapOf("name" to "sữa chua", "qty" to "2.0", "unit" to "BOX", "expiry" to "2026-12-20", "storage" to "FREEZER"),
+        )
+        val s = FoodFormViewModel(repo, clock, null, handle).uiState.value
+        assertEquals("sữa chua", s.name)
+        assertEquals("2", s.quantityText)
+        assertEquals(FoodUnit.BOX, s.unit)
+        assertEquals(LocalDate.of(2026, 12, 20), s.expiryDate)
+        assertEquals(StorageLocation.FREEZER, s.storage)
+    }
+
+    @Test
+    fun `missing or invalid prefill args keep the defaults`() {
+        val empty = FoodFormViewModel(repo, clock, null, SavedStateHandle()).uiState.value
+        assertEquals("", empty.name)
+        assertEquals("1", empty.quantityText)
+        val bad = FoodFormViewModel(
+            repo, clock, null,
+            SavedStateHandle(mapOf("name" to "cá", "qty" to "abc", "unit" to "XYZ", "expiry" to "nope")),
+        ).uiState.value
+        assertEquals("cá", bad.name)
+        assertEquals("1", bad.quantityText)
+        assertEquals(FoodUnit.PIECE, bad.unit)
+        assertNull(bad.expiryDate)
     }
 }

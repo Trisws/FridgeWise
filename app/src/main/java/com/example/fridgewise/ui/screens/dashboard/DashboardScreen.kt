@@ -13,7 +13,9 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.CircleShape
@@ -81,6 +83,7 @@ fun DashboardScreen(
     onItemClick: (Long) -> Unit,
     onAddClick: () -> Unit,
     onSettingsClick: () -> Unit,
+    onAssistantClick: () -> Unit,
     viewModel: DashboardViewModel = viewModel(factory = DashboardViewModel.Factory),
 ) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
@@ -123,6 +126,7 @@ fun DashboardScreen(
         onItemClick = onItemClick,
         onAddClick = onAddClick,
         onSettingsClick = onSettingsClick,
+        onAssistantClick = onAssistantClick,
     )
 }
 
@@ -141,6 +145,7 @@ fun DashboardContent(
     onItemClick: (Long) -> Unit,
     onAddClick: () -> Unit,
     onSettingsClick: () -> Unit,
+    onAssistantClick: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
     Scaffold(
@@ -184,6 +189,7 @@ fun DashboardContent(
                 onItemClick = onItemClick,
                 onAddClick = onAddClick,
                 onSettingsClick = onSettingsClick,
+                onAssistantClick = onAssistantClick,
             )
         }
     }
@@ -201,6 +207,7 @@ private fun DashboardList(
     onItemClick: (Long) -> Unit,
     onAddClick: () -> Unit,
     onSettingsClick: () -> Unit,
+    onAssistantClick: () -> Unit,
 ) {
     val layoutDirection = LocalLayoutDirection.current
     LazyColumn(
@@ -214,7 +221,7 @@ private fun DashboardList(
         ),
         verticalArrangement = Arrangement.spacedBy(Dimens.sm),
     ) {
-        item(key = "header") { DashboardHeader(state.today, onSettingsClick) }
+        item(key = "header") { DashboardHeader(state.today, onSettingsClick, onAssistantClick) }
         item(key = "summary") {
             SummaryCard(
                 summary = state.summary,
@@ -265,7 +272,7 @@ private fun DashboardList(
 }
 
 @Composable
-private fun DashboardHeader(today: LocalDate?, onSettingsClick: () -> Unit) {
+private fun DashboardHeader(today: LocalDate?, onSettingsClick: () -> Unit, onAssistantClick: () -> Unit) {
     Row(verticalAlignment = Alignment.CenterVertically) {
         Column(modifier = Modifier.weight(1f)) {
             if (today != null) {
@@ -281,6 +288,21 @@ private fun DashboardHeader(today: LocalDate?, onSettingsClick: () -> Unit) {
                 modifier = Modifier.semantics { heading() },
             )
         }
+        Surface(
+            onClick = onAssistantClick,
+            modifier = Modifier.size(Dimens.iconButtonSize),
+            shape = CircleShape,
+            color = MaterialTheme.colorScheme.surfaceContainerLowest,
+            border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
+        ) {
+            Box(contentAlignment = Alignment.Center) {
+                Icon(
+                    painter = painterResource(R.drawable.ic_assistant),
+                    contentDescription = stringResource(R.string.cd_assistant),
+                )
+            }
+        }
+        Spacer(Modifier.width(Dimens.sm))
         Surface(
             onClick = onSettingsClick,
             modifier = Modifier.size(Dimens.iconButtonSize),
@@ -447,6 +469,7 @@ private fun DashboardContentPreview() {
             onItemClick = {},
             onAddClick = {},
             onSettingsClick = {},
+            onAssistantClick = {},
         )
     }
 }
@@ -467,6 +490,7 @@ private fun DashboardEmptyPreview() {
             onItemClick = {},
             onAddClick = {},
             onSettingsClick = {},
+            onAssistantClick = {},
         )
     }
 }

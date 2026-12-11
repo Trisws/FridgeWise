@@ -1,8 +1,18 @@
+import java.util.Properties
+
 plugins {
     alias(libs.plugins.android.application)
     alias(libs.plugins.kotlin.compose)
     alias(libs.plugins.ksp)
 }
+
+// Firebase config for the assistant (Firebase AI Logic). Read from local.properties or the environment (CI secrets);
+// never committed. When missing, the assistant runs on its offline rule-based engine only.
+val localProps = Properties().apply {
+    rootProject.file("local.properties").takeIf { it.exists() }?.inputStream()?.use { load(it) }
+}
+fun firebaseValue(key: String, env: String): String =
+    (localProps.getProperty(key) ?: System.getenv(env) ?: "").replace("\"", "").replace("\\", "")
 
 android {
     namespace = "com.example.fridgewise"
@@ -16,6 +26,10 @@ android {
         targetSdk = 37
         versionCode = 3
         versionName = "1.1.0"
+
+        buildConfigField("String", "FIREBASE_API_KEY", "\"${firebaseValue("firebase.apiKey", "FIREBASE_API_KEY")}\"")
+        buildConfigField("String", "FIREBASE_APP_ID", "\"${firebaseValue("firebase.appId", "FIREBASE_APP_ID")}\"")
+        buildConfigField("String", "FIREBASE_PROJECT_ID", "\"${firebaseValue("firebase.projectId", "FIREBASE_PROJECT_ID")}\"")
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
@@ -31,6 +45,7 @@ android {
     }
     buildFeatures {
         compose = true
+        buildConfig = true
     }
 }
 
@@ -59,6 +74,10 @@ dependencies {
     implementation(libs.androidx.room.ktx)
     ksp(libs.androidx.room.compiler)
     implementation(libs.androidx.work.runtime.ktx)
+    implementation(platform(libs.firebase.bom))
+    implementation(libs.firebase.ai)
+    implementation(libs.firebase.appcheck.playintegrity)
+    debugImplementation(libs.firebase.appcheck.debug)
     debugImplementation(libs.androidx.compose.ui.tooling)
     debugImplementation(libs.androidx.compose.ui.test.manifest)
 
