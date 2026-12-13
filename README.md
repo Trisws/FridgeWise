@@ -2,7 +2,7 @@
 
 A small, offline Android app that tracks the food in your fridge and tells you before it expires. UI in Vietnamese. Built as the demo for the seminar "AI/Agents + SDLC for Mobile Dev": every phase of a real mobile SDLC was driven by AI agents with human checkpoints.
 
-**Latest release:** [v1.2.0](https://github.com/Trisws/FridgeWise/releases/tag/v1.2.0) (APK attached; debug-signed, for demo use).
+**Latest release:** [v1.2.1](https://github.com/Trisws/FridgeWise/releases/tag/v1.2.1) (APK attached; debug-signed, for demo use).
 
 ## Relation to the full FridgeWise proposal
 FridgeWise Lite is one slice of the larger FridgeWise course project (household food tracking, shopping and recipe ideas). Lite covers only inventory and expiry reminders, fully offline, with no account and no network. Recipe suggestions (US-5) are planned for v1.1. Scope and cuts are explained in [docs/00-product-brief.md](docs/00-product-brief.md).

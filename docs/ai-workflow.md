@@ -126,6 +126,7 @@ Lessons:
 | Build + review | Coder (Sonnet) → Reviewer (Opus, 2 cycles) → Lead fix | "Approve, build it" | `assistant/`, `AssistantScreen`, pre-filled add form, 225 unit tests | ⏸ Human approved Firebase libraries + INTERNET; Firebase project still to be created |
 | Firebase setup + device test | Lead (Opus 5.5), built-in browser, adb/uiautomator | "Do it for me"; "whatever you can do, just do it, don't ask me" | Firebase on the existing Cloud project, Android app registered, `local.properties` (not committed), Gemini checked on the emulator | ⏸ Human signed in, accepted the Gemini API and Cloud terms, added the App Check debug token |
 | Release | Lead (Opus 5.5) | "Do the rest instead of listing it" | PR #19 merged, v1.2.0 | ⏸ Human asked for the merge and release |
+| Demo APK with Gemini | Lead (Opus 5.5) | "The demo runs on another machine, so the downloaded app must work right away" | `firebase_app_check_debug_token` resValue + CI secrets, v1.2.1 | ⏸ Human accepted the trade-off: the token in a public APK lets others use the free quota |
 
 Lessons (Phase 12):
 - Measuring beat reading model cards: Qwen3.5-0.8B looked best on paper (newest, fastest, tool calling) and was the worst router in practice.
