@@ -5,6 +5,11 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
 
 ## [Unreleased]
 
+## [1.2.1] - 2026-12-13
+
+### Fixed
+- The APK attached to the GitHub release now reaches Gemini: CI builds it with the Firebase config and a registered App Check debug token from repository secrets (`firebase_app_check_debug_token`, read by Firebase only in debuggable builds), so a demo phone can install it and use the assistant without any setup.
+
 ## [1.2.0] - 2026-12-12
 
 ### Added
@@ -48,7 +53,8 @@ First release of FridgeWise Lite: a small offline Android app that tracks househ
 - The Material 3 date picker follows the device language, so it is English on a non-Vietnamese device.
 - Recipe suggestions (US-5, #5) are not part of this release.
 
-[Unreleased]: https://github.com/Trisws/FridgeWise/compare/v1.2.0...HEAD
+[Unreleased]: https://github.com/Trisws/FridgeWise/compare/v1.2.1...HEAD
+[1.2.1]: https://github.com/Trisws/FridgeWise/compare/v1.2.0...v1.2.1
 [1.2.0]: https://github.com/Trisws/FridgeWise/compare/v1.1.0...v1.2.0
 [1.1.0]: https://github.com/Trisws/FridgeWise/compare/v1.0.1...v1.1.0
 [1.0.1]: https://github.com/Trisws/FridgeWise/compare/v1.0.0...v1.0.1

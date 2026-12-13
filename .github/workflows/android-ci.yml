@@ -21,6 +21,13 @@ jobs:
       - uses: gradle/actions/setup-gradle@v4
 
       - name: Lint, test, assemble
+        # Firebase config for the assistant comes from repository secrets. Without them (e.g. fork PRs) the
+        # assistant builds in offline mode.
+        env:
+          FIREBASE_API_KEY: ${{ secrets.FIREBASE_API_KEY }}
+          FIREBASE_APP_ID: ${{ secrets.FIREBASE_APP_ID }}
+          FIREBASE_PROJECT_ID: ${{ secrets.FIREBASE_PROJECT_ID }}
+          FIREBASE_APPCHECK_DEBUG_TOKEN: ${{ secrets.FIREBASE_APPCHECK_DEBUG_TOKEN }}
         run: ./gradlew lint test assembleDebug
 
       - uses: actions/upload-artifact@v4

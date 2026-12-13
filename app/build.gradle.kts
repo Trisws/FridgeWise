@@ -24,8 +24,8 @@ android {
         applicationId = "com.example.fridgewise"
         minSdk = 26
         targetSdk = 37
-        versionCode = 4
-        versionName = "1.2.0"
+        versionCode = 5
+        versionName = "1.2.1"
 
         buildConfigField("String", "FIREBASE_API_KEY", "\"${firebaseValue("firebase.apiKey", "FIREBASE_API_KEY")}\"")
         buildConfigField("String", "FIREBASE_APP_ID", "\"${firebaseValue("firebase.appId", "FIREBASE_APP_ID")}\"")
@@ -35,6 +35,11 @@ android {
     }
 
     buildTypes {
+        debug {
+            // Registered App Check debug token, so a downloaded demo APK can reach Gemini without registering a new
+            // token per device. Firebase reads this string only in debuggable builds; empty means "generate one".
+            resValue("string", "firebase_app_check_debug_token", firebaseValue("firebase.appCheckDebugToken", "FIREBASE_APPCHECK_DEBUG_TOKEN"))
+        }
         release {
             isMinifyEnabled = false
         }
@@ -46,6 +51,7 @@ android {
     buildFeatures {
         compose = true
         buildConfig = true
+        resValues = true
     }
 }
 
